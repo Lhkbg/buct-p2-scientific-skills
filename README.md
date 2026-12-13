@@ -2,7 +2,7 @@
 
 本目录包含十个可独立打包的竞赛 Skill，以及需求、复核和发布工具。实现目标是完成通用工作流并提供可复核的本地证据，不包含正式案例答案。
 
-公开仓库：[Lhkbg/buct-p2-scientific-skills](https://github.com/Lhkbg/buct-p2-scientific-skills)。每个提交包根目录的 `GITHUB_URL.txt` 指向本仓库内对应题目目录，第二行指定入口 `SKILL.md`。
+公开仓库：[Lhkbg/buct-p2-scientific-skills](https://github.com/Lhkbg/buct-p2-scientific-skills)。每个提交包根目录的 `GITHUB_URL.txt` 指向本仓库内对应题目目录，第二行指定入口 `SKILL.md`。十题已提交并进入官方评分队列，attempt ID、bundle 哈希和状态见 `SUBMISSION_RECORD.md`。
 
 ## 目录
 
@@ -44,6 +44,6 @@ python verify_packages.py --build
 - G01/G04 的静态 SVG 测试只验证规则，不代替正式环境要求的生图/图像编辑模型调用。
 - 自动几何、像素、XML、PDF 和字体检查不能代替科学内容与整册视觉检查。
 - 原生 chart、SmartArt、OLE、动画等复杂跨 deck 对象并未承诺完整迁移。
-- 十个包均已创建 `GITHUB_URL.txt`；公开链接仍需在推送后通过未认证请求复核可访问性。
+- 十个包的公开 GitHub 目录均已通过未认证 API 请求复核，远程 `SKILL.md` 与本地哈希一致。
 
 任务细则见 `REQUIREMENTS.md`，语义复核与实测范围见 `REVIEW.md`，参考仓库对照评分与优化结构见 `DESIGN_REVIEW.md`，机器结果见 `verification.json`。

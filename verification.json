@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-13T13:56:08.461190+00:00",
+  "generated_at": "2026-12-13T14:15:06.109922+00:00",
   "scope": "Synthetic software verification and static packaging checks; not official-case scores",
   "python": "3.12.4 | packaged by conda-forge | (main, Jun 17 2024, 10:23:07) [GCC 12.3.0]",
   "system_tools": {
@@ -1742,9 +1742,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 1.118,
+      "duration_seconds": 1.283,
       "pass": true,
-      "stdout_tail": "PASS synthetic cleaning: status semantics, no imputation/deletion, duplicate flags, contract, sources\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/clean_data.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/tests/task.md --output /tmp/synthetic_cleaning_sidpdbfi/out --work /tmp/synthetic_cleaning_sidpdbfi/work\n",
+      "stdout_tail": "PASS synthetic cleaning: status semantics, no imputation/deletion, duplicate flags, contract, sources\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/clean_data.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/tests/task.md --output /tmp/synthetic_cleaning_izpr6oiu/out --work /tmp/synthetic_cleaning_izpr6oiu/work\n",
       "stderr_tail": ""
     },
     {
@@ -1756,9 +1756,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 9.376,
+      "duration_seconds": 9.32,
       "pass": true,
-      "stdout_tail": "PASS synthetic statistics: Welch ANOVA, Holm, effects/CIs, missing counts, plot, contract, SQLite, pair_id alignment\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/tests/task.md --output /tmp/synthetic_stats_3os4ejk7/out --work /tmp/synthetic_stats_3os4ejk7/work\nSQLITE COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /tmp/synthetic_stats_3os4ejk7/db/case.json --task /tmp/synthetic_stats_3os4ejk7/db/task.md --output /tmp/synthetic_stats_3os4ejk7/out_db --work /tmp/synthetic_stats_3os4ejk7/work_db\nPAIRED COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /tmp/synthetic_stats_3os4ejk7/paired/case.json --task /tmp/synthetic_stats_3os4ejk7/paired/task.md --output /tmp/synthetic_stats_3os4ejk7/out_paired --work /tmp/synthetic_stats_3os4ejk7/work_paired\n",
+      "stdout_tail": "PASS synthetic statistics: Welch ANOVA, Holm, effects/CIs, missing counts, plot, contract, SQLite, pair_id alignment\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/tests/task.md --output /tmp/synthetic_stats_f8kcpkvo/out --work /tmp/synthetic_stats_f8kcpkvo/work\nSQLITE COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /tmp/synthetic_stats_f8kcpkvo/db/case.json --task /tmp/synthetic_stats_f8kcpkvo/db/task.md --output /tmp/synthetic_stats_f8kcpkvo/out_db --work /tmp/synthetic_stats_f8kcpkvo/work_db\nPAIRED COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /tmp/synthetic_stats_f8kcpkvo/paired/case.json --task /tmp/synthetic_stats_f8kcpkvo/paired/task.md --output /tmp/synthetic_stats_f8kcpkvo/out_paired --work /tmp/synthetic_stats_f8kcpkvo/work_paired\n",
       "stderr_tail": ""
     },
     {
@@ -1770,9 +1770,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 2.755,
+      "duration_seconds": 2.831,
       "pass": true,
-      "stdout_tail": "PASS synthetic visualization: real PNG/PDF, CI/source aggregation, units/captions, missing counts, contract\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/visualize.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/tests/task.md --output /tmp/synthetic_viz_wcvakd7d/out --work /tmp/synthetic_viz_wcvakd7d/work\n",
+      "stdout_tail": "PASS synthetic visualization: real PNG/PDF, CI/source aggregation, units/captions, missing counts, contract\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/visualize.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/tests/task.md --output /tmp/synthetic_viz_usaw1adb/out --work /tmp/synthetic_viz_usaw1adb/work\n",
       "stderr_tail": ""
     },
     {
@@ -1784,9 +1784,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 5.792,
+      "duration_seconds": 6.141,
       "pass": true,
-      "stdout_tail": "PASS synthetic multistep: five stages, semantics, same-source report, five-stage resume, damaged-artifact recovery\nCOMMAND (run three times; third after deliberate temporary-artifact damage): /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/pipeline.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/tests/task.md --output /tmp/synthetic_pipeline_atdhzpns/out --work /tmp/synthetic_pipeline_atdhzpns/work\n",
+      "stdout_tail": "PASS synthetic multistep: five stages, semantics, same-source report, five-stage resume, damaged-artifact recovery\nCOMMAND (run three times; third after deliberate temporary-artifact damage): /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/pipeline.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/tests/task.md --output /tmp/synthetic_pipeline_kziiyu30/out --work /tmp/synthetic_pipeline_kziiyu30/work\n",
       "stderr_tail": ""
     },
     {
@@ -1798,7 +1798,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.835,
+      "duration_seconds": 0.87,
       "pass": true,
       "stdout_tail": "{\"all_pass\": false, \"checks\": 32, \"report\": \"/tmp/g01-series-style-selftest/output/technical_audit.json\"}\n{\"all_pass\": true, \"checks\": 32, \"report\": \"/tmp/g01-series-style-selftest/output/technical_audit.json\"}\nWrote /tmp/g01-series-style-selftest/output/result.json with 4 contract-required paths checked.\nWrote /tmp/g01-series-style-selftest/output/result.json with 3 contract-required paths checked.\nSynthetic-only outputs: /tmp/g01-series-style-selftest/output\n",
       "stderr_tail": ""
@@ -1814,7 +1814,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.559,
+      "duration_seconds": 0.555,
       "pass": true,
       "stdout_tail": "{\"test_only\": true, \"official_model_called\": false, \"rendering\": {\"source\": {\"status\": \"rendered\", \"renderer\": \"PyMuPDF\", \"path\": \"source.png\"}, \"corrected\": {\"status\": \"rendered\", \"renderer\": \"PyMuPDF\", \"path\": \"corrected.png\"}}, \"source_sha256\": \"c565c3e27ea6a696dccc8f9a8c2732980147bd0525bcaf7f66c77306d41bd79d\", \"corrected_sha256\": \"21a4e0c721e4a52a9bb768c6f4e4c79fd59cf8c0842899f68fd3462ea9bc48e0\"}\n",
       "stderr_tail": ""
@@ -1836,7 +1836,7 @@
       "actual_returncode": 1,
       "duration_seconds": 0.167,
       "pass": true,
-      "stdout_tail": "{\"passed\": 19, \"failed\": 3, \"not_run\": 0, \"all_pass\": false, \"report\": \"/tmp/buct-p2-verify-3dylqu4r/g04/label_audit.json\"}\n",
+      "stdout_tail": "{\"passed\": 19, \"failed\": 3, \"not_run\": 0, \"all_pass\": false, \"report\": \"/tmp/buct-p2-verify-5eevoonq/g04/label_audit.json\"}\n",
       "stderr_tail": ""
     },
     {
@@ -1855,9 +1855,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.153,
+      "duration_seconds": 0.175,
       "pass": true,
-      "stdout_tail": "{\"passed\": 22, \"failed\": 0, \"not_run\": 0, \"all_pass\": true, \"report\": \"/tmp/buct-p2-verify-3dylqu4r/g04/label_audit.json\"}\n",
+      "stdout_tail": "{\"passed\": 22, \"failed\": 0, \"not_run\": 0, \"all_pass\": true, \"report\": \"/tmp/buct-p2-verify-5eevoonq/g04/label_audit.json\"}\n",
       "stderr_tail": ""
     },
     {
@@ -1881,7 +1881,7 @@
       ],
       "expected_returncode": 2,
       "actual_returncode": 2,
-      "duration_seconds": 0.094,
+      "duration_seconds": 0.1,
       "pass": true,
       "stdout_tail": "",
       "stderr_tail": "ERROR: ValueError: missing output_contract required paths or completed verification: verification:label_audit.all_pass\n"
@@ -1907,9 +1907,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.086,
+      "duration_seconds": 0.089,
       "pass": true,
-      "stdout_tail": "Wrote /tmp/buct-p2-verify-3dylqu4r/g04/result.json; checked 4 required paths.\n",
+      "stdout_tail": "Wrote /tmp/buct-p2-verify-5eevoonq/g04/result.json; checked 4 required paths.\n",
       "stderr_tail": ""
     },
     {
@@ -1921,7 +1921,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.322,
+      "duration_seconds": 0.32,
       "pass": true,
       "stdout_tail": "PASS synthetic G04 result contract and honest partial fallback\n",
       "stderr_tail": ""
@@ -1935,7 +1935,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.313,
+      "duration_seconds": 0.34,
       "pass": true,
       "stdout_tail": "PASS synthetic S06 result contract and visual-review guard\n",
       "stderr_tail": ""
@@ -1956,9 +1956,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.945,
+      "duration_seconds": 1.041,
       "pass": true,
-      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-tiff/synthetic.tiff\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-tiff/preflight.json\", \"all_pass\": true, \"checks\": 14}\n",
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-5eevoonq/s06-tiff/synthetic.tiff\", \"preflight\": \"/tmp/buct-p2-verify-5eevoonq/s06-tiff/preflight.json\", \"all_pass\": true, \"checks\": 14}\n",
       "stderr_tail": ""
     },
     {
@@ -1977,9 +1977,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 1.174,
+      "duration_seconds": 1.297,
       "pass": true,
-      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf/synthetic.pdf\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf/preflight.json\", \"all_pass\": true, \"checks\": 15}\n",
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-5eevoonq/s06-pdf/synthetic.pdf\", \"preflight\": \"/tmp/buct-p2-verify-5eevoonq/s06-pdf/preflight.json\", \"all_pass\": true, \"checks\": 15}\n",
       "stderr_tail": ""
     },
     {
@@ -1998,9 +1998,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.963,
+      "duration_seconds": 1.131,
       "pass": true,
-      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps/synthetic.eps\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps/preflight.json\", \"all_pass\": true, \"checks\": 16}\n",
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-5eevoonq/s06-eps/synthetic.eps\", \"preflight\": \"/tmp/buct-p2-verify-5eevoonq/s06-eps/preflight.json\", \"all_pass\": true, \"checks\": 16}\n",
       "stderr_tail": "The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.\n"
     },
     {
@@ -2016,9 +2016,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 1.259,
+      "duration_seconds": 1.322,
       "pass": true,
-      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf-cmyk/synthetic-cmyk.pdf\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf-cmyk/preflight.json\", \"all_pass\": true, \"checks\": 15}\n",
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-5eevoonq/s06-pdf-cmyk/synthetic-cmyk.pdf\", \"preflight\": \"/tmp/buct-p2-verify-5eevoonq/s06-pdf-cmyk/preflight.json\", \"all_pass\": true, \"checks\": 15}\n",
       "stderr_tail": ""
     },
     {
@@ -2034,9 +2034,9 @@
       ],
       "expected_returncode": 1,
       "actual_returncode": 1,
-      "duration_seconds": 1.527,
+      "duration_seconds": 1.591,
       "pass": true,
-      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps-type42/synthetic42.eps\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps-type42/preflight.json\", \"all_pass\": false, \"checks\": 16}\n",
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-5eevoonq/s06-eps-type42/synthetic42.eps\", \"preflight\": \"/tmp/buct-p2-verify-5eevoonq/s06-eps-type42/preflight.json\", \"all_pass\": false, \"checks\": 16}\n",
       "stderr_tail": "The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.\n"
     },
     {
@@ -2051,10 +2051,10 @@
       ],
       "expected_returncode": 2,
       "actual_returncode": 2,
-      "duration_seconds": 0.616,
+      "duration_seconds": 0.639,
       "pass": true,
       "stdout_tail": "",
-      "stderr_tail": "ERROR: TypeError: /tmp/buct-p2-verify-3dylqu4r/invalid_figure.py must define callable make_figure(); wrote failed preflight.json\n"
+      "stderr_tail": "ERROR: TypeError: /tmp/buct-p2-verify-5eevoonq/invalid_figure.py must define callable make_figure(); wrote failed preflight.json\n"
     },
     {
       "package": "08-paper-to-presentation",
@@ -2065,7 +2065,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.185,
+      "duration_seconds": 0.187,
       "pass": true,
       "stdout_tail": "PASS synthetic presentation contract variants\n",
       "stderr_tail": ""
@@ -2079,9 +2079,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 4.668,
+      "duration_seconds": 3.614,
       "pass": true,
-      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/08-paper-to-presentation/scripts/run.py --input /tmp/buct-p2-paper-bv0uookk/paper/case.json --task /tmp/buct-p2-paper-bv0uookk/paper/task.md --output /tmp/buct-p2-paper-bv0uookk/paper/output --work /tmp/buct-p2-paper-bv0uookk/paper/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-paper-bv0uookk/paper/output/result.json\", \"uncertainties\": 1}\nSYNTHETIC_TEST_PASS {\"mode\": \"paper\", \"temporary_directory\": \"/tmp/buct-p2-paper-bv0uookk\", \"checks\": {\"slides\": 6, \"evidence_units\": 7, \"rendered\": true, \"theme_preserved\": true}}\n",
+      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/08-paper-to-presentation/scripts/run.py --input /tmp/buct-p2-paper-778tj7c0/paper/case.json --task /tmp/buct-p2-paper-778tj7c0/paper/task.md --output /tmp/buct-p2-paper-778tj7c0/paper/output --work /tmp/buct-p2-paper-778tj7c0/paper/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-paper-778tj7c0/paper/output/result.json\", \"uncertainties\": 1}\nSYNTHETIC_TEST_PASS {\"mode\": \"paper\", \"temporary_directory\": \"/tmp/buct-p2-paper-778tj7c0\", \"checks\": {\"slides\": 6, \"evidence_units\": 7, \"rendered\": true, \"theme_preserved\": true}}\n",
       "stderr_tail": ""
     },
     {
@@ -2093,7 +2093,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.199,
+      "duration_seconds": 0.285,
       "pass": true,
       "stdout_tail": "PASS synthetic presentation contract variants\n",
       "stderr_tail": ""
@@ -2107,9 +2107,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 6.855,
+      "duration_seconds": 7.644,
       "pass": true,
-      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/run.py --input /tmp/buct-p2-generation-x3tjyuxy/generation/case.json --task /tmp/buct-p2-generation-x3tjyuxy/generation/task.md --output /tmp/buct-p2-generation-x3tjyuxy/generation/output --work /tmp/buct-p2-generation-x3tjyuxy/generation/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-generation-x3tjyuxy/generation/output/result.json\", \"uncertainties\": 1}\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/run.py --input /tmp/buct-p2-generation-x3tjyuxy/edit/case.json --task /tmp/buct-p2-generation-x3tjyuxy/edit/task.md --output /tmp/buct-p2-generation-x3tjyuxy/edit/output --work /tmp/buct-p2-generation-x3tjyuxy/edit/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-generation-x3tjyuxy/edit/output/result.json\", \"uncertainties\": 1}\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/rollback.py --manifest /tmp/buct-p2-generation-x3tjyuxy/edit/output/versions/manifest.json --version v000_start --output /tmp/buct-p2-generation-x3tjyuxy/edit/restored.pptx\n{\"rolled_back_to\": \"v000_start\", \"source\": \"/tmp/buct-p2-generation-x3tjyuxy/edit/output/versions/v000_start.pptx\", \"destination\": \"/tmp/buct-p2-generation-x3tjyuxy/edit/restored.pptx\", \"sha256\": \"8b1154bb1744d47591ca2f12e258fa22a02898b5cc00f868667ec6c3c7f1b5c5\", \"rolled_back_at\": \"2026-12-13T13:55:59.478948+00:00\", \"history_preserved\": true}\nSYNTHETIC_TEST_PASS {\"mode\": \"generation\", \"temporary_directory\": \"/tmp/buct-p2-generation-x3tjyuxy\", \"checks\": {\"generated_slides\": 5, \"edited_slides\": [2], \"unchanged_slides\": [1, 3, 4], \"rollback_hash_match\": true}}\n",
+      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/run.py --input /tmp/buct-p2-generation-t35mnt2k/generation/case.json --task /tmp/buct-p2-generation-t35mnt2k/generation/task.md --output /tmp/buct-p2-generation-t35mnt2k/generation/output --work /tmp/buct-p2-generation-t35mnt2k/generation/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-generation-t35mnt2k/generation/output/result.json\", \"uncertainties\": 1}\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/run.py --input /tmp/buct-p2-generation-t35mnt2k/edit/case.json --task /tmp/buct-p2-generation-t35mnt2k/edit/task.md --output /tmp/buct-p2-generation-t35mnt2k/edit/output --work /tmp/buct-p2-generation-t35mnt2k/edit/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-generation-t35mnt2k/edit/output/result.json\", \"uncertainties\": 1}\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/rollback.py --manifest /tmp/buct-p2-generation-t35mnt2k/edit/output/versions/manifest.json --version v000_start --output /tmp/buct-p2-generation-t35mnt2k/edit/restored.pptx\n{\"rolled_back_to\": \"v000_start\", \"source\": \"/tmp/buct-p2-generation-t35mnt2k/edit/output/versions/v000_start.pptx\", \"destination\": \"/tmp/buct-p2-generation-t35mnt2k/edit/restored.pptx\", \"sha256\": \"24201e0c164584da5f47c5a49c0fdb2556f315e6e2bc34581a22abf60ab0540f\", \"rolled_back_at\": \"2026-12-13T14:14:56.026125+00:00\", \"history_preserved\": true}\nSYNTHETIC_TEST_PASS {\"mode\": \"generation\", \"temporary_directory\": \"/tmp/buct-p2-generation-t35mnt2k\", \"checks\": {\"generated_slides\": 5, \"edited_slides\": [2], \"unchanged_slides\": [1, 3, 4], \"rollback_hash_match\": true}}\n",
       "stderr_tail": ""
     },
     {
@@ -2121,7 +2121,7 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 0.218,
+      "duration_seconds": 0.223,
       "pass": true,
       "stdout_tail": "PASS synthetic presentation contract variants\n",
       "stderr_tail": ""
@@ -2135,9 +2135,9 @@
       ],
       "expected_returncode": 0,
       "actual_returncode": 0,
-      "duration_seconds": 3.446,
+      "duration_seconds": 3.419,
       "pass": true,
-      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/10-template-layout-adaptation/scripts/run.py --input /tmp/buct-p2-template-sy7i23eq/template/case.json --task /tmp/buct-p2-template-sy7i23eq/template/task.md --output /tmp/buct-p2-template-sy7i23eq/template/output --work /tmp/buct-p2-template-sy7i23eq/template/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-template-sy7i23eq/template/output/result.json\", \"uncertainties\": 1}\nSYNTHETIC_TEST_PASS {\"mode\": \"template\", \"temporary_directory\": \"/tmp/buct-p2-template-sy7i23eq\", \"checks\": {\"slides\": 3, \"theme_preserved\": true, \"picture_count\": 1, \"aspect_ratios_preserved\": true, \"all_source_text_retained\": true}}\n",
+      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/10-template-layout-adaptation/scripts/run.py --input /tmp/buct-p2-template-bcdqz8r5/template/case.json --task /tmp/buct-p2-template-bcdqz8r5/template/task.md --output /tmp/buct-p2-template-bcdqz8r5/template/output --work /tmp/buct-p2-template-bcdqz8r5/template/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-template-bcdqz8r5/template/output/result.json\", \"uncertainties\": 1}\nSYNTHETIC_TEST_PASS {\"mode\": \"template\", \"temporary_directory\": \"/tmp/buct-p2-template-bcdqz8r5\", \"checks\": {\"slides\": 3, \"theme_preserved\": true, \"picture_count\": 1, \"aspect_ratios_preserved\": true, \"all_source_text_retained\": true}}\n",
       "stderr_tail": ""
     }
   ],

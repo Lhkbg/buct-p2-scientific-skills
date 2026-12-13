@@ -242,8 +242,8 @@ def build_release(static_results: list[dict[str, object]]) -> list[dict[str, obj
                     archive.write(path, path.relative_to(package).as_posix())
         outputs.append(target)
     bundle = release / "buct-p2-all-skills.zip"
-    root_files = [ROOT / name for name in ("README.md", "REQUIREMENTS.md", "REVIEW.md", "DESIGN_REVIEW.md", "requirements.txt",
-                                           "verify_packages.py", "verification.json")]
+    root_files = [ROOT / name for name in ("README.md", "REQUIREMENTS.md", "REVIEW.md", "DESIGN_REVIEW.md", "SUBMISSION_RECORD.md",
+                                           "requirements.txt", "verify_packages.py", "verification.json")]
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in root_files:
             archive.write(path, path.name)

@@ -1,0 +1,1 @@
+{"case_id":"synthetic-s06","output_contract":{"type":"object","required":["artwork","preflight"],"properties":{"artwork":{"type":"string"},"preflight":{"type":"string"}}}}

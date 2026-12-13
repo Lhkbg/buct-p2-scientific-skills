@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"d3-positive-ci","request":"从 CSV 画三组均值和 95% CI，附 plotted-data、n、缺失排除与独立图注，导出 PNG/PDF。","should_trigger":true,"expected_mode":"statistical_figure"},
+    {"id":"d3-positive-singleton","request":"绘制组间均值和 SE；其中一组只有 n=1，请不要把误差画成零。","should_trigger":true,"expected_mode":"statistical_figure_with_nonestimable_interval"},
+    {"id":"d3-negative-schematic","request":"把五张细胞通路示意图统一成同一套图标和箭头风格，并新增一张机制图。","should_trigger":false,"route_to":"05-series-figure-style"},
+    {"id":"d3-negative-label","request":"只把图里的 Catalyzer 改为给定的 Catalyst，并保持其余像素不变。","should_trigger":false,"route_to":"06-bilingual-figure-labels"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "width": 640,
+  "height": 360,
+  "background": "#ffffff",
+  "language_version": "bilingual",
+  "shapes": [
+    {"id":"reactor","type":"rect","x":360,"y":90,"width":180,"height":100,"fill":"#dceaf3","stroke":"#2166ac","stroke-width":3},
+    {"id":"flow","type":"line","x1":260,"y1":140,"x2":360,"y2":140,"stroke":"#2166ac","stroke-width":3}
+  ],
+  "protected_regions": [[350,80,200,120],[250,130,110,20]],
+  "labels": [
+    {"id":"catalyst","before":"Catlyst","target":"催化剂\nCatalyst","language":"bilingual","bbox":[40,40,220,70],"bbox_before":[40,40,220,70],"font_size":24,"font_family":"Noto Sans CJK SC"},
+    {"id":"temperature","before":"Temperatre","target":"Temperature (K)","language":"en","bbox":[40,275,270,36],"bbox_before":[40,275,270,36],"font_size":24,"font_family":"Lato"}
+  ]
+}

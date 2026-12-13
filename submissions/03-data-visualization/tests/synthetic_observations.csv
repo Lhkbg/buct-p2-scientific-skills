@@ -1,0 +1,8 @@
+id,condition,time_s,response_mV
+1,control,0,1.0
+2,control,1,1.4
+3,control,2,1.8
+4,treated,0,1.2
+5,treated,1,2.0
+6,treated,2,2.6
+7,treated,3,

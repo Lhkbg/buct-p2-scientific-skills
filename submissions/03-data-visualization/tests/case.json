@@ -1,0 +1,15 @@
+{
+  "case_id": "synthetic-visualization-not-official-001",
+  "output_contract": {
+    "properties": {
+      "case_id": {},
+      "status": {},
+      "figures": {},
+      "captions": {},
+      "code": {},
+      "quality_report": {},
+      "uncertainty": {}
+    },
+    "required": ["case_id", "status", "figures", "captions", "code", "quality_report", "uncertainty"]
+  }
+}

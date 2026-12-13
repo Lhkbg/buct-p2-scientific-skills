@@ -1,0 +1,6 @@
+{
+  "primary_keys": {"synthetic_aggregate": ["sample_id", "replicate"]},
+  "missing_sentinels": {"synthetic_aggregate": {"analyte_mg_L": {"-999": "instrument_missing_sentinel"}}},
+  "valid_ranges": {"synthetic_aggregate": {"analyte_mg_L": {"min": 0, "max": 10, "evidence": "synthetic workorder only"}}},
+  "unit_conversions": {"synthetic_aggregate": {"analyte_mg_L": [{"column": "analyte_mg_L", "from": "mg/L", "to": "ug/mL", "factor": "1", "reason": "synthetic declared equivalent units", "evidence": "synthetic workorder"}]}}
+}

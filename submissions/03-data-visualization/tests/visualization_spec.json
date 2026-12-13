@@ -1,0 +1,30 @@
+{
+  "figures": [
+    {
+      "table": "synthetic_observations",
+      "filename": "synthetic_response_by_condition",
+      "kind": "bar",
+      "x": "condition",
+      "y": "response_mV",
+      "error": "ci95",
+      "units": {"response_mV": "mV", "time_s": "s"},
+      "xlabel": "Synthetic condition",
+      "ylabel": "Response [mV]",
+      "width_in": 3.5,
+      "height_in": 2.8,
+      "dpi": 300
+    },
+    {
+      "table": "synthetic_observations",
+      "filename": "synthetic_time_response",
+      "kind": "scatter",
+      "x": "time_s",
+      "y": "response_mV",
+      "group": "condition",
+      "units": {"time_s": "s", "response_mV": "mV"},
+      "width_in": 3.5,
+      "height_in": 2.8,
+      "dpi": 300
+    }
+  ]
+}

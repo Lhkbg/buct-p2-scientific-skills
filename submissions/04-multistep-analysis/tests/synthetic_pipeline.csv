@@ -1,0 +1,9 @@
+sample_id,group,response,time_s
+s01,A,1.0,0
+s02,A,2.0,1
+s03,A,ND,2
+s04,A,0,3
+s05,B,3.0,0
+s06,B,4.0,1
+s07,B,5.0,2
+s08,B,-999,3

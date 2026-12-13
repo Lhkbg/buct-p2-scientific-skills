@@ -1,0 +1,7 @@
+{
+  "group": "treatment",
+  "outcomes": ["score"],
+  "design": "independent",
+  "alpha": 0.05,
+  "multiple_comparison": "holm"
+}

@@ -1,0 +1,13 @@
+sample_id,treatment,score,batch
+s01,A,10.0,b1
+s02,A,11.0,b1
+s03,A,9.5,b2
+s04,A,10.5,b2
+s05,B,12.0,b1
+s06,B,13.0,b1
+s07,B,11.5,b2
+s08,B,,b2
+s09,C,15.0,b1
+s10,C,16.0,b1
+s11,C,14.5,b2
+s12,C,15.5,b2

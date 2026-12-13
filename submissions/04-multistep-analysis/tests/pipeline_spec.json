@@ -1,0 +1,13 @@
+{
+  "group": "group",
+  "outcomes": ["response"],
+  "design": "independent",
+  "cleaning_rules": {
+    "missing_sentinels": {
+      "synthetic_pipeline": {
+        "response": {"-999": "synthetic_instrument_missing"}
+      }
+    },
+    "primary_keys": {"synthetic_pipeline": ["sample_id"]}
+  }
+}

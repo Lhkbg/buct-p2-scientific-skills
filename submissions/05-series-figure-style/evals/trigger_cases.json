@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"g01-positive-series","request":"有四张机制图、对象清单和参考样式，环境提供图像编辑模型；请复用素材统一全套并交付可编辑 SVG/PNG。","should_trigger":true,"expected_mode":"style_standard"},
+    {"id":"g01-positive-no-model","request":"需要新增同风格机制图，但 resources.yaml 没有生图工具；请先保留科学清单并诚实说明无法正式完成。","should_trigger":true,"expected_mode":"failed_or_partial_resource_check"},
+    {"id":"g01-negative-data-chart","request":"用 CSV 画 Kaplan–Meier 风格之外的普通组间均值 CI 数据图，附源数据和图注。","should_trigger":false,"route_to":"03-data-visualization"},
+    {"id":"g01-negative-text-only","request":"仅修正两个给定英文标签，不改变图标、布局或配色。","should_trigger":false,"route_to":"06-bilingual-figure-labels"}
+  ]
+}

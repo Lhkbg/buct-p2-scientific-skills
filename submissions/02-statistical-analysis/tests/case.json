@@ -1,0 +1,14 @@
+{
+  "case_id": "synthetic-statistics-not-official-001",
+  "output_contract": {
+    "properties": {
+      "case_id": {},
+      "status": {},
+      "statistical_results": {},
+      "sources": {},
+      "quality_report": {},
+      "limitations": {}
+    },
+    "required": ["case_id", "status", "statistical_results", "sources", "quality_report", "limitations"]
+  }
+}

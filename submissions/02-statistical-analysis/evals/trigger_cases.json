@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"d2-positive-sqlite","request":"从只读 SQLite 按既定独立三组设计计算描述统计、Welch ANOVA、效应区间和 Holm 两两比较。","should_trigger":true,"expected_mode":"independent_statistics"},
+    {"id":"d2-positive-duplicate-pairs","request":"按 pair_id 做配对分析；数据里同一 pair_id/group 有重复，请识别并诚实报告不可估计部分。","should_trigger":true,"expected_mode":"paired_statistics_with_qc"},
+    {"id":"d2-negative-pipeline","request":"需要导入、清洗、统计、绘图和报告五阶段断点恢复，并验证统计文件损坏后的重建。","should_trigger":false,"route_to":"04-multistep-analysis"},
+    {"id":"d2-negative-figure-only","request":"已有均值、n 和 95% CI，只要求生成带图注的 PNG/PDF，不需要重新检验。","should_trigger":false,"route_to":"03-data-visualization"}
+  ]
+}

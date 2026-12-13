@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"s06-positive-tiff","request":"已有无参数 make_figure() 返回 Figure，请按 120×80 mm、300 DPI、CMYK、LZW 导出 TIFF 并重读预检。","should_trigger":true,"expected_mode":"tiff_export_preflight"},
+    {"id":"s06-positive-eps-failure","request":"导出 Type 42 EPS 后预览缺字；请保留失败报告，不要因 Ghostscript 返回零就判合格。","should_trigger":true,"expected_mode":"eps_preflight_failure"},
+    {"id":"s06-negative-redesign","request":"原始数据需要重新清洗、统计并设计一张更清楚的图，不只是导出。","should_trigger":false,"route_to":"01/02/03-as-needed"},
+    {"id":"s06-negative-arguments","request":"任意脚本里的 plot(data, config, ax) 需要三个参数，请自动猜参数并导出 SVG。","should_trigger":false,"route_to":"adapt_figure_project_or_other_exporter"}
+  ]
+}

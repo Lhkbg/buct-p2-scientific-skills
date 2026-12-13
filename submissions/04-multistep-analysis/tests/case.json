@@ -1,0 +1,16 @@
+{
+  "case_id": "synthetic-multistep-not-official-001",
+  "output_contract": {
+    "properties": {
+      "case_id": {},
+      "status": {},
+      "pipeline_results": {},
+      "checkpoints": {},
+      "report": {},
+      "sources": {},
+      "uncertainty": {},
+      "change_log": {}
+    },
+    "required": ["case_id", "status", "pipeline_results", "checkpoints", "report", "sources", "uncertainty", "change_log"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"d4-positive-resume","request":"运行导入—清洗—统计—绘图—报告完整链路，输入变化后只让相关下游失效，并保存哈希检查点。","should_trigger":true,"expected_mode":"five_stage_pipeline"},
+    {"id":"d4-positive-damaged","request":"上次统计 JSON 被外部修改；请拒绝旧检查点，重建统计、图和报告，同时复用仍有效的导入/清洗。","should_trigger":true,"expected_mode":"damaged_artifact_recovery"},
+    {"id":"d4-negative-clean-only","request":"只需按字典和工单清洗一张聚合表，不要统计、图或报告。","should_trigger":false,"route_to":"01-data-cleaning"},
+    {"id":"d4-negative-mixed-model","request":"为无 pair_id 的多组重复测量自动选择并拟合混合效应模型。","should_trigger":false,"route_to":"specialized_longitudinal_statistics"}
+  ]
+}

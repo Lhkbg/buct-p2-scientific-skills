@@ -1,0 +1,2151 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T13:56:08.461190+00:00",
+  "scope": "Synthetic software verification and static packaging checks; not official-case scores",
+  "python": "3.12.4 | packaged by conda-forge | (main, Jun 17 2024, 10:23:07) [GCC 12.3.0]",
+  "system_tools": {
+    "libreoffice": "/usr/bin/libreoffice",
+    "soffice": "/usr/bin/soffice",
+    "gs": "/usr/bin/gs"
+  },
+  "static_before_tests": [
+    {
+      "package": "01-data-cleaning",
+      "file_count": 14,
+      "total_bytes": 44923,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 1101,
+          "sha256": "b4e56ae198338c5d7db7f68e18a977b389f9c9b782f67dc3ecea90411f735069"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 99,
+          "sha256": "d1148a0a81f62a74e70827e0b6789abe99ae77ded698dccc125f02c4f7e33ef8"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2790,
+          "sha256": "86acfcf9db929fae4626af604132217e66d6816b29af5f0d166badee2fe9620b"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 5231,
+          "sha256": "551e6f0a66ffaf065ed0feb8c50a79fd169ef2d44270a7de9045b65d8873cf2c"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1735,
+          "sha256": "5e6c2e9671d1812a3041e727088dbc8d7d6bb98a2ae1060ea20be98800a56edc"
+        },
+        {
+          "path": "clean_data.py",
+          "bytes": 25476,
+          "sha256": "c94899e1c4b07016d0e5c552dbfa9c5c6cb6adb47dd17be660a8dc57f3471156"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 977,
+          "sha256": "a93ebadba867bf4b69369351f381e5512290cfb978621103c7adf3bddb6ae6a3"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2860,
+          "sha256": "6831c536c7a1119a6e0a233841c7e30823bdc9bbbab0a2ab9d2d385b96e0dd98"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 12,
+          "sha256": "a02d73f9d659e3bfa10341b1ce25bc7084d0540fb241a213aaf693328c197232"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 416,
+          "sha256": "7615cb4ccfd476974308dec1fb356bcadbe6a791d02edf9cc61e3ece8ef25402"
+        },
+        {
+          "path": "tests/cleaning_rules.json",
+          "bytes": 530,
+          "sha256": "150214032b95dda19194228d564002919259b9777219527be6f7558b708b56e1"
+        },
+        {
+          "path": "tests/synthetic_aggregate.csv",
+          "bytes": 115,
+          "sha256": "0e7c8f3a3644da4f84a3fad4c31ff8bee2eb1fecc1e7fb6db8678b6b8537b80b"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 235,
+          "sha256": "f218d21c305bb9241914f36214bbba6e158215567df3d98b225fb2b1ae50ab5d"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 3346,
+          "sha256": "12a1c642d1403c0ea2ab3cf75fa275afc8263fd6c9f285048c61ff07a74e6cc4"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "02-statistical-analysis",
+      "file_count": 14,
+      "total_bytes": 52482,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 1029,
+          "sha256": "47b1754ae8ca271f3d3f77c79bf1701043bf8b45f66163ff927def051aa77e00"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 106,
+          "sha256": "5ce17f3d8ab823a1a29fa16a4ed391e4dc1d73761963709caa7ea020a51bc5f2"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2480,
+          "sha256": "368f00456f9ce583d16594c9032a81fb820100eb40c0fe985d44545d0a53c8ad"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 5003,
+          "sha256": "ef3f120b999b203291154762168b5e671b2875bffd59870b281e84caf70986d6"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1691,
+          "sha256": "e58fd529b9669428d22ab2d1828279cfecc8e7093489490ee1df0cb2e4adc6f5"
+        },
+        {
+          "path": "analyze.py",
+          "bytes": 31846,
+          "sha256": "665096c2329f3441211c49eae578edb6be1c5905df4054c21d70a56c66de987b"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1003,
+          "sha256": "0a69473e817cd981f15d179217c13082375b5d92a2190e04c0526d9f36871e0d"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2796,
+          "sha256": "9a161a5c4f82fca7d9470f7c30307eaf0f6b60e3abe36b6fdb5ce586f76b287e"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 52,
+          "sha256": "c96199ef81ade15361474fd4c6479ea611eb85997230bef8b702a042ad8e62ba"
+        },
+        {
+          "path": "tests/analysis_spec.json",
+          "bytes": 129,
+          "sha256": "e2ee3833a8996c57eaabb22c382372a1cbfe49a9d2efb13f3a0892e3d1614a6d"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 364,
+          "sha256": "aafef82f3111d5ae3378131f39c588d67ab14852e8a6829eecf9270d41e57521"
+        },
+        {
+          "path": "tests/synthetic_measurements.csv",
+          "bytes": 195,
+          "sha256": "7d95fcf42f7d99bc3ca5aadd85a390acd3832c39d791f829623d868f81edb5a2"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 267,
+          "sha256": "dafb6f36f2ce2d490a4731842fb22ffa940ff469cfb619096d6cb7c4c768d15d"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 5521,
+          "sha256": "545be8de9d098921376d30aa627032abf5b3e722ead7432bbd1a5a35e9075d4e"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "03-data-visualization",
+      "file_count": 14,
+      "total_bytes": 46604,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 904,
+          "sha256": "d281fcc81c73cc40b2d8c1bb2842c0250faa08329ffd973656424a4bb4348610"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 104,
+          "sha256": "ca4d9ed51ecb6d5eb7f6f0f5b73baade84ffbe6981a18ebea2f573354cdb1c95"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2483,
+          "sha256": "b411874bbd4d0a362c5bb334d7a156feb4458b0e077313f2a853832321d42173"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 4879,
+          "sha256": "ca49f4734d804224535218f9bd45323bea641b9af8201834beca1a2552ff2449"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1592,
+          "sha256": "233fdc7db43473b2510fdcf2b64fc128032d2ae4c7173ec5fea4b656667241f8"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 942,
+          "sha256": "7dcbd0ef11449b9bef0439ecf6ba041e2112e3772583b0fdaa1e221648e292c2"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2752,
+          "sha256": "049353ee4017a880027069ce2f905fd6f0f219d3fb3fdf0160d97e95ec0bd40c"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 40,
+          "sha256": "982c24839a17e4ed89742eb74690aca75fbf40aeb1247d88bd456aa37e2f1be2"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 371,
+          "sha256": "51493e7c1282b0074b0d46c406afb1b8deff9b3c0759f1ee338a743bdefc353d"
+        },
+        {
+          "path": "tests/synthetic_observations.csv",
+          "bytes": 141,
+          "sha256": "d42f296e3c1348aae33af449356e0056456e04eee116154681daa82f93e04b53"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 274,
+          "sha256": "e403579ac636ff1f9b1e8e71943e0669fc869b6418b787d66e90a885ab0f2601"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 2493,
+          "sha256": "d8035994a08d416b3bc133e03e23889a7e263fb1e7ae071d4c367c617b8fd434"
+        },
+        {
+          "path": "tests/visualization_spec.json",
+          "bytes": 728,
+          "sha256": "cb1bc7d41181b7f87544cf3749714ef465d34efe5787b45c275c189b25fedc64"
+        },
+        {
+          "path": "visualize.py",
+          "bytes": 28901,
+          "sha256": "01a20e1e1fd63f0f5c95f44c3cfb46011284119ea1bdd05e6befeda71f98a324"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "04-multistep-analysis",
+      "file_count": 14,
+      "total_bytes": 55107,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 887,
+          "sha256": "94cff76910ccbfa18d041b16e2077d338d22b91ba14da842f99aba3801f838ac"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 104,
+          "sha256": "6f7fa30a045e0a2c1390711c8916a245fd4a892286b25ecb4b77901d1107d537"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2717,
+          "sha256": "2399750efa3c1959c3fa8f9fbb66c20882013eb163121cb132e4bec95be0afa4"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 4843,
+          "sha256": "90e78669469d8b82076ea514560e4219844f65920abf30531dcf3a2363f7b01c"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1688,
+          "sha256": "3045c14e882215b4e3edc2854a7d17f9e92d32d9cd61ca23959f65e9b459bc6c"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 983,
+          "sha256": "e55f5c871d647196b55f9f1979f32453280a828b5a0965699052a35f3c2f7782"
+        },
+        {
+          "path": "pipeline.py",
+          "bytes": 35938,
+          "sha256": "d33bd3565f25841901b5953705cf56bf5780ce56a0d2c7660a0753e8b14bb60a"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2868,
+          "sha256": "5d0995958a7bb741bb1293709354d5e2fead4c70a341e15d74d73f7f3487711a"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 52,
+          "sha256": "c96199ef81ade15361474fd4c6479ea611eb85997230bef8b702a042ad8e62ba"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 419,
+          "sha256": "c8950ca9440b8f5421a44544d333ebd0376b8fbf39c4732e6381331b026b445e"
+        },
+        {
+          "path": "tests/pipeline_spec.json",
+          "bytes": 296,
+          "sha256": "4174a50492ee1a32421de1482e523562d259d108a524308f2302523409ec38e1"
+        },
+        {
+          "path": "tests/synthetic_pipeline.csv",
+          "bytes": 126,
+          "sha256": "390db21ec8d7295e836e9936a88fef70e84b422db2b4c8f161cadee4ed53467f"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 316,
+          "sha256": "e3453f1836f6c1e9216bab4df2ceea28267806af64c3c76dfd1400d25e69736d"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 3870,
+          "sha256": "fd841491b0becdbd1c5e98be500ed5cd4a9d7e013c589965aa6cad49969fbb76"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "05-series-figure-style",
+      "file_count": 8,
+      "total_bytes": 39598,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 105,
+          "sha256": "23e5dba664a92dab56158eb3f223f93b6223c228456cb5ed226d96986577c0fc"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 8253,
+          "sha256": "06314b41501f49ea46f393968219b0498e755d24ad7bc634d1e0093b24fbf4ae"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3437,
+          "sha256": "fd4e3c16f2bb82573b2ceecefda6df0ef2bf914578f4222e62e2572ab3cedf85"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1011,
+          "sha256": "e4a14ee8e0b5095e5f7f669f67edda98d88bc8a644942f4f74e0407de74ff137"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 3045,
+          "sha256": "a3a7440e4edf9c3ae23e31ce787141f15a969b4df62299f25d51b95be274d0c0"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 14,
+          "sha256": "128c637531fb80934b9740b6ae7c560da0b4344473e74a4be56d4a2015f2642e"
+        },
+        {
+          "path": "series_style.py",
+          "bytes": 17231,
+          "sha256": "a0b8b08067e7b619450e7d2bd7aeeaf744ebd06cc361f6d1519399b0305ea9e7"
+        },
+        {
+          "path": "tests/synthetic_selftest.py",
+          "bytes": 6502,
+          "sha256": "13737a3baf98b1ab74359c79f010006f825aee02c4c13dae20802f8ba3e5603c"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "file_count": 12,
+      "total_bytes": 41714,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 109,
+          "sha256": "2ea5d4226dd9d942d9c2448f0497a9af0390682af42391f2846ce2670014e42c"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 7365,
+          "sha256": "c643e70cd006f9b193789200482b758240533efd79cfbef6f442e4cf372a5cae"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 4176,
+          "sha256": "d23929a60adf93ab12c196ebf60928ea287357e6068b012fa2c756be981e0c3a"
+        },
+        {
+          "path": "audit_labels.py",
+          "bytes": 11832,
+          "sha256": "b4eb1262ffafc5a8928a3a3683b5bc612fd1d71121ac59fa0b4c04303ea144ef"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1029,
+          "sha256": "7b3fad311a0e10f3c1b3bae6130b6c24833c259370c26b52e40c65e67cf78363"
+        },
+        {
+          "path": "make_result.py",
+          "bytes": 5702,
+          "sha256": "c1058eef0d026d902b381c898904fe9dc7fbb905a7904a100b2d6ab45a3c2051"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2923,
+          "sha256": "2fc164b99d1e349b8397c06a891f617b0f27601d41acce5a9c6413ab17c24d1d"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 27,
+          "sha256": "6bd2e02cc7fb8062c409ccd303c5339477cddf67d41df395e5eb81c1dcbff952"
+        },
+        {
+          "path": "svg_label_fixture.py",
+          "bytes": 6142,
+          "sha256": "aa14447fcd2d7d7b862e62c692f69646a7d68c59ecb819fd2a95b4cc8c23356e"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 267,
+          "sha256": "e440225143ca34e0a8d104a603973a2fc1d89c22e8b3d2a8a12927e8246ca1f5"
+        },
+        {
+          "path": "tests/fixture_spec.json",
+          "bytes": 803,
+          "sha256": "9cb446bdedbd52ba341e9a0a12a310adadd008ff7965341bb58b9553faaa638a"
+        },
+        {
+          "path": "tests/test_result.py",
+          "bytes": 1339,
+          "sha256": "995bc0f97d01f0966e7582871aa8c45d010c04a9b2fa28a307b4aeaad7d505c6"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "file_count": 17,
+      "total_bytes": 86628,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CONFIG.md",
+          "bytes": 4290,
+          "sha256": "61f2a7636e3ac0d22fc9fa302a0bcbbd512d7e80f36c00efe4895d25d3e2c87d"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 110,
+          "sha256": "a81374588b1452f0a4a57925acf80a353986fba0a10f3950aa016dd4b88157fb"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 6989,
+          "sha256": "b63039e1ee621a6ca94286f082387cd2f8d4a01d25f0ef23ab46512a0ac1cb98"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 5522,
+          "sha256": "4b281b39d87fa248ab59caf6f8f920a5f5995e5b29a5acd630ade9520b90effb"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 981,
+          "sha256": "f94756e58393a767916110ec2eee888c50277fd512cd65a173379c1a59107080"
+        },
+        {
+          "path": "export_artwork.py",
+          "bytes": 55967,
+          "sha256": "f48dc4572bd2163bfb9f3fdfdb59c95292bff90f9a79dd66c8ca409f6b18834e"
+        },
+        {
+          "path": "make_result.py",
+          "bytes": 6127,
+          "sha256": "dbbf92ece11503318c73ea093ca16ca3a0ae912bfdec7588e176f9865faa28d3"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2838,
+          "sha256": "ac1c745cb91f73b4b217073789648f75522dca4f3d077d45adf4e5a354facbaf"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 125,
+          "sha256": "5c4c2619eec84c6a0e4eed2fb815b3a291d7fe5ca3aaf72dc2298a227f3bf8f1"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 172,
+          "sha256": "7db3564e8df49a1ca3a91932246706ef3aa313dba17c1d2b51d20cb06509b2c0"
+        },
+        {
+          "path": "tests/eps.json",
+          "bytes": 251,
+          "sha256": "da98a4e9c5b6a64c1e56189cd2a2f1a3256aaa085b0c7688d80f71d490ac6dab"
+        },
+        {
+          "path": "tests/eps_type42_failure.json",
+          "bytes": 232,
+          "sha256": "47aebc65c702a623d1139d17c2ea73c3f4fee1ddffb0642859d0f78bd896298c"
+        },
+        {
+          "path": "tests/pdf.json",
+          "bytes": 274,
+          "sha256": "ef6ce7378b09e7a3b2d0008a2f7eae56394a10420b4e01459cdde13a007b5623"
+        },
+        {
+          "path": "tests/pdf_cmyk.json",
+          "bytes": 226,
+          "sha256": "80ee51c5d034861a74dd2383ebc985018013eef206ae4264d11f04d6d7d157b5"
+        },
+        {
+          "path": "tests/synthetic_figure.py",
+          "bytes": 559,
+          "sha256": "c75fff7dcbce27a5d52402d45e9a47197eb7db1d4ca31c933ca2e5dd572eda22"
+        },
+        {
+          "path": "tests/test_result.py",
+          "bytes": 1716,
+          "sha256": "ef2333c3198edce537176c7d17a1374626e31db0480d7154d97a9952b4238eb1"
+        },
+        {
+          "path": "tests/tiff.json",
+          "bytes": 249,
+          "sha256": "822ae86ec5e2638d560762f301d85dfc354aa277a70baebd05ca0519ff568332"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "08-paper-to-presentation",
+      "file_count": 13,
+      "total_bytes": 109614,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 107,
+          "sha256": "c111884b59f96f4123490de55e5684692676ddc925ee454e1f2386292661f338"
+        },
+        {
+          "path": "README.md",
+          "bytes": 3603,
+          "sha256": "eaaab6e1f6d0de03bbab52fd39baf4b3260e063e4e9f5e27545cb3ec2ecd722b"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 7348,
+          "sha256": "62412aa276976f2fbf144c7e478a774fc8d0dd672fcc8fa9fe2f0d002a38fb6b"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3203,
+          "sha256": "11d031991f873bee6c9f49c17325e2392e3dbc779aa07a78841004fa93d2ec58"
+        },
+        {
+          "path": "config.json",
+          "bytes": 95,
+          "sha256": "42b1fba4e21af66ce3329770ee87d68c9e5dd48e7ca17eea17be124eeba7c362"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 987,
+          "sha256": "1c3431f88fb6f0c2783033cc3c9829a6e526a36d0751c56be65e929059c6330e"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2911,
+          "sha256": "6da97a1583202447204734f559687e713feacb6a2413cfec8943d3c3d78cf438"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 120,
+          "sha256": "15e7222867e21302b696ba7d407296d43ee2fd758bde8b6feea5b238b999fefe"
+        },
+        {
+          "path": "scripts/confirm_visual.py",
+          "bytes": 5609,
+          "sha256": "369905971a44e6129c8ab8fa5a16292b3cb562f3a1f5c6dce09d83f092f12288"
+        },
+        {
+          "path": "scripts/contract_test.py",
+          "bytes": 1055,
+          "sha256": "c8f84aa29367d41cb2f6a3a6f90e6d4fe8908cff655c631cfdf87b1d2af95ee8"
+        },
+        {
+          "path": "scripts/rollback.py",
+          "bytes": 2050,
+          "sha256": "b8e72c36f8420ddbe724de7b4cc8f6710548ccdb6543894f9e5bafc24726053d"
+        },
+        {
+          "path": "scripts/run.py",
+          "bytes": 70556,
+          "sha256": "a29f3402a632b8b8c0ad57eefb81f0a9eb261a382de153c6b55d3a698c8eaeef"
+        },
+        {
+          "path": "scripts/synthetic_test.py",
+          "bytes": 11970,
+          "sha256": "c7ace37bd4cbc21e04824ed5253b3ab71592e56f3c7dc71b63356845dc8b77dc"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "09-presentation-generation-editing",
+      "file_count": 13,
+      "total_bytes": 110642,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 117,
+          "sha256": "173998fa432937740730a2fe1d06be2b26863b82a147df6721762c2ba358be3f"
+        },
+        {
+          "path": "README.md",
+          "bytes": 3800,
+          "sha256": "1dffbf0e089a6ce8e4511ceed941b871bb13ee31e077cda86ef03ec4c717259c"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 7194,
+          "sha256": "533add9a2a470fa47bfc8b368e9b2bb8d97778e1c4a9b5b98ef168473c405769"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3504,
+          "sha256": "d39da6bc8d94b85d21b6aecbe05cf41848f51af7e1cf6e9f762c4dfa8e566aba"
+        },
+        {
+          "path": "config.json",
+          "bytes": 100,
+          "sha256": "b568acb29f9335c7ceaf3c72a83728c2bdebcbddc4447ef96fff699301e07247"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1006,
+          "sha256": "556f08784c12fe763d7a045e807d7bc33bfa4707d7eb2af8a827009574bd0040"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2857,
+          "sha256": "f352882899a7d9da2006e2f24f3f0e43e7965e361bb24259517a49ce9f368d98"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 120,
+          "sha256": "15e7222867e21302b696ba7d407296d43ee2fd758bde8b6feea5b238b999fefe"
+        },
+        {
+          "path": "scripts/confirm_visual.py",
+          "bytes": 5609,
+          "sha256": "369905971a44e6129c8ab8fa5a16292b3cb562f3a1f5c6dce09d83f092f12288"
+        },
+        {
+          "path": "scripts/contract_test.py",
+          "bytes": 1055,
+          "sha256": "c8f84aa29367d41cb2f6a3a6f90e6d4fe8908cff655c631cfdf87b1d2af95ee8"
+        },
+        {
+          "path": "scripts/rollback.py",
+          "bytes": 2050,
+          "sha256": "b8e72c36f8420ddbe724de7b4cc8f6710548ccdb6543894f9e5bafc24726053d"
+        },
+        {
+          "path": "scripts/run.py",
+          "bytes": 70556,
+          "sha256": "a29f3402a632b8b8c0ad57eefb81f0a9eb261a382de153c6b55d3a698c8eaeef"
+        },
+        {
+          "path": "scripts/synthetic_test.py",
+          "bytes": 12674,
+          "sha256": "fbd4ad4ed6c50fc6400bbd6a1070daf8fde84cc545de62ec5fd065b1cca192e6"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "10-template-layout-adaptation",
+      "file_count": 13,
+      "total_bytes": 109480,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 112,
+          "sha256": "6be3a5412a3a5777974a055ff63c6bfad014dcb0e322991954f38861026a3fb9"
+        },
+        {
+          "path": "README.md",
+          "bytes": 4042,
+          "sha256": "e5959de631c29d681fcf803ffd7f469610889c8f44671346fc8e16c883910304"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 6626,
+          "sha256": "64ad82125981119f9bd5bd10616d9f2c2f72435dbe28681453338d7871296f0e"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3250,
+          "sha256": "a05d48486f34f5b5c0dd97a8fcf53a9b2ca67b60d26db4847cb194eaae223daf"
+        },
+        {
+          "path": "config.json",
+          "bytes": 98,
+          "sha256": "1278eb4794663efc58ba673efd88d85d34ad4b4d103fc684d7b32e4566fd6441"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 999,
+          "sha256": "b79dfdccb2ed1aee2b799e7600524e638d54ca7b50124930d79b037c8a7103be"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2993,
+          "sha256": "1c2bb5d8bc228631e65fc2f814f568b5cc03b38bb4995e29ab7ea8f74cd8033b"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 120,
+          "sha256": "15e7222867e21302b696ba7d407296d43ee2fd758bde8b6feea5b238b999fefe"
+        },
+        {
+          "path": "scripts/confirm_visual.py",
+          "bytes": 5609,
+          "sha256": "369905971a44e6129c8ab8fa5a16292b3cb562f3a1f5c6dce09d83f092f12288"
+        },
+        {
+          "path": "scripts/contract_test.py",
+          "bytes": 1055,
+          "sha256": "c8f84aa29367d41cb2f6a3a6f90e6d4fe8908cff655c631cfdf87b1d2af95ee8"
+        },
+        {
+          "path": "scripts/rollback.py",
+          "bytes": 2050,
+          "sha256": "b8e72c36f8420ddbe724de7b4cc8f6710548ccdb6543894f9e5bafc24726053d"
+        },
+        {
+          "path": "scripts/run.py",
+          "bytes": 70556,
+          "sha256": "a29f3402a632b8b8c0ad57eefb81f0a9eb261a382de153c6b55d3a698c8eaeef"
+        },
+        {
+          "path": "scripts/synthetic_test.py",
+          "bytes": 11970,
+          "sha256": "c7ace37bd4cbc21e04824ed5253b3ab71592e56f3c7dc71b63356845dc8b77dc"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "packages": [
+    {
+      "package": "01-data-cleaning",
+      "file_count": 14,
+      "total_bytes": 44923,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 1101,
+          "sha256": "b4e56ae198338c5d7db7f68e18a977b389f9c9b782f67dc3ecea90411f735069"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 99,
+          "sha256": "d1148a0a81f62a74e70827e0b6789abe99ae77ded698dccc125f02c4f7e33ef8"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2790,
+          "sha256": "86acfcf9db929fae4626af604132217e66d6816b29af5f0d166badee2fe9620b"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 5231,
+          "sha256": "551e6f0a66ffaf065ed0feb8c50a79fd169ef2d44270a7de9045b65d8873cf2c"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1735,
+          "sha256": "5e6c2e9671d1812a3041e727088dbc8d7d6bb98a2ae1060ea20be98800a56edc"
+        },
+        {
+          "path": "clean_data.py",
+          "bytes": 25476,
+          "sha256": "c94899e1c4b07016d0e5c552dbfa9c5c6cb6adb47dd17be660a8dc57f3471156"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 977,
+          "sha256": "a93ebadba867bf4b69369351f381e5512290cfb978621103c7adf3bddb6ae6a3"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2860,
+          "sha256": "6831c536c7a1119a6e0a233841c7e30823bdc9bbbab0a2ab9d2d385b96e0dd98"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 12,
+          "sha256": "a02d73f9d659e3bfa10341b1ce25bc7084d0540fb241a213aaf693328c197232"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 416,
+          "sha256": "7615cb4ccfd476974308dec1fb356bcadbe6a791d02edf9cc61e3ece8ef25402"
+        },
+        {
+          "path": "tests/cleaning_rules.json",
+          "bytes": 530,
+          "sha256": "150214032b95dda19194228d564002919259b9777219527be6f7558b708b56e1"
+        },
+        {
+          "path": "tests/synthetic_aggregate.csv",
+          "bytes": 115,
+          "sha256": "0e7c8f3a3644da4f84a3fad4c31ff8bee2eb1fecc1e7fb6db8678b6b8537b80b"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 235,
+          "sha256": "f218d21c305bb9241914f36214bbba6e158215567df3d98b225fb2b1ae50ab5d"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 3346,
+          "sha256": "12a1c642d1403c0ea2ab3cf75fa275afc8263fd6c9f285048c61ff07a74e6cc4"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "02-statistical-analysis",
+      "file_count": 14,
+      "total_bytes": 52482,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 1029,
+          "sha256": "47b1754ae8ca271f3d3f77c79bf1701043bf8b45f66163ff927def051aa77e00"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 106,
+          "sha256": "5ce17f3d8ab823a1a29fa16a4ed391e4dc1d73761963709caa7ea020a51bc5f2"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2480,
+          "sha256": "368f00456f9ce583d16594c9032a81fb820100eb40c0fe985d44545d0a53c8ad"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 5003,
+          "sha256": "ef3f120b999b203291154762168b5e671b2875bffd59870b281e84caf70986d6"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1691,
+          "sha256": "e58fd529b9669428d22ab2d1828279cfecc8e7093489490ee1df0cb2e4adc6f5"
+        },
+        {
+          "path": "analyze.py",
+          "bytes": 31846,
+          "sha256": "665096c2329f3441211c49eae578edb6be1c5905df4054c21d70a56c66de987b"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1003,
+          "sha256": "0a69473e817cd981f15d179217c13082375b5d92a2190e04c0526d9f36871e0d"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2796,
+          "sha256": "9a161a5c4f82fca7d9470f7c30307eaf0f6b60e3abe36b6fdb5ce586f76b287e"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 52,
+          "sha256": "c96199ef81ade15361474fd4c6479ea611eb85997230bef8b702a042ad8e62ba"
+        },
+        {
+          "path": "tests/analysis_spec.json",
+          "bytes": 129,
+          "sha256": "e2ee3833a8996c57eaabb22c382372a1cbfe49a9d2efb13f3a0892e3d1614a6d"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 364,
+          "sha256": "aafef82f3111d5ae3378131f39c588d67ab14852e8a6829eecf9270d41e57521"
+        },
+        {
+          "path": "tests/synthetic_measurements.csv",
+          "bytes": 195,
+          "sha256": "7d95fcf42f7d99bc3ca5aadd85a390acd3832c39d791f829623d868f81edb5a2"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 267,
+          "sha256": "dafb6f36f2ce2d490a4731842fb22ffa940ff469cfb619096d6cb7c4c768d15d"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 5521,
+          "sha256": "545be8de9d098921376d30aa627032abf5b3e722ead7432bbd1a5a35e9075d4e"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "03-data-visualization",
+      "file_count": 14,
+      "total_bytes": 46604,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 904,
+          "sha256": "d281fcc81c73cc40b2d8c1bb2842c0250faa08329ffd973656424a4bb4348610"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 104,
+          "sha256": "ca4d9ed51ecb6d5eb7f6f0f5b73baade84ffbe6981a18ebea2f573354cdb1c95"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2483,
+          "sha256": "b411874bbd4d0a362c5bb334d7a156feb4458b0e077313f2a853832321d42173"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 4879,
+          "sha256": "ca49f4734d804224535218f9bd45323bea641b9af8201834beca1a2552ff2449"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1592,
+          "sha256": "233fdc7db43473b2510fdcf2b64fc128032d2ae4c7173ec5fea4b656667241f8"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 942,
+          "sha256": "7dcbd0ef11449b9bef0439ecf6ba041e2112e3772583b0fdaa1e221648e292c2"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2752,
+          "sha256": "049353ee4017a880027069ce2f905fd6f0f219d3fb3fdf0160d97e95ec0bd40c"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 40,
+          "sha256": "982c24839a17e4ed89742eb74690aca75fbf40aeb1247d88bd456aa37e2f1be2"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 371,
+          "sha256": "51493e7c1282b0074b0d46c406afb1b8deff9b3c0759f1ee338a743bdefc353d"
+        },
+        {
+          "path": "tests/synthetic_observations.csv",
+          "bytes": 141,
+          "sha256": "d42f296e3c1348aae33af449356e0056456e04eee116154681daa82f93e04b53"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 274,
+          "sha256": "e403579ac636ff1f9b1e8e71943e0669fc869b6418b787d66e90a885ab0f2601"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 2493,
+          "sha256": "d8035994a08d416b3bc133e03e23889a7e263fb1e7ae071d4c367c617b8fd434"
+        },
+        {
+          "path": "tests/visualization_spec.json",
+          "bytes": 728,
+          "sha256": "cb1bc7d41181b7f87544cf3749714ef465d34efe5787b45c275c189b25fedc64"
+        },
+        {
+          "path": "visualize.py",
+          "bytes": 28901,
+          "sha256": "01a20e1e1fd63f0f5c95f44c3cfb46011284119ea1bdd05e6befeda71f98a324"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "04-multistep-analysis",
+      "file_count": 14,
+      "total_bytes": 55107,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CHALLENGE_SOURCE.md",
+          "bytes": 887,
+          "sha256": "94cff76910ccbfa18d041b16e2077d338d22b91ba14da842f99aba3801f838ac"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 104,
+          "sha256": "6f7fa30a045e0a2c1390711c8916a245fd4a892286b25ecb4b77901d1107d537"
+        },
+        {
+          "path": "README.md",
+          "bytes": 2717,
+          "sha256": "2399750efa3c1959c3fa8f9fbb66c20882013eb163121cb132e4bec95be0afa4"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 4843,
+          "sha256": "90e78669469d8b82076ea514560e4219844f65920abf30531dcf3a2363f7b01c"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 1688,
+          "sha256": "3045c14e882215b4e3edc2854a7d17f9e92d32d9cd61ca23959f65e9b459bc6c"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 983,
+          "sha256": "e55f5c871d647196b55f9f1979f32453280a828b5a0965699052a35f3c2f7782"
+        },
+        {
+          "path": "pipeline.py",
+          "bytes": 35938,
+          "sha256": "d33bd3565f25841901b5953705cf56bf5780ce56a0d2c7660a0753e8b14bb60a"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2868,
+          "sha256": "5d0995958a7bb741bb1293709354d5e2fead4c70a341e15d74d73f7f3487711a"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 52,
+          "sha256": "c96199ef81ade15361474fd4c6479ea611eb85997230bef8b702a042ad8e62ba"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 419,
+          "sha256": "c8950ca9440b8f5421a44544d333ebd0376b8fbf39c4732e6381331b026b445e"
+        },
+        {
+          "path": "tests/pipeline_spec.json",
+          "bytes": 296,
+          "sha256": "4174a50492ee1a32421de1482e523562d259d108a524308f2302523409ec38e1"
+        },
+        {
+          "path": "tests/synthetic_pipeline.csv",
+          "bytes": 126,
+          "sha256": "390db21ec8d7295e836e9936a88fef70e84b422db2b4c8f161cadee4ed53467f"
+        },
+        {
+          "path": "tests/task.md",
+          "bytes": 316,
+          "sha256": "e3453f1836f6c1e9216bab4df2ceea28267806af64c3c76dfd1400d25e69736d"
+        },
+        {
+          "path": "tests/test_run.py",
+          "bytes": 3870,
+          "sha256": "fd841491b0becdbd1c5e98be500ed5cd4a9d7e013c589965aa6cad49969fbb76"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "05-series-figure-style",
+      "file_count": 8,
+      "total_bytes": 39598,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 105,
+          "sha256": "23e5dba664a92dab56158eb3f223f93b6223c228456cb5ed226d96986577c0fc"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 8253,
+          "sha256": "06314b41501f49ea46f393968219b0498e755d24ad7bc634d1e0093b24fbf4ae"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3437,
+          "sha256": "fd4e3c16f2bb82573b2ceecefda6df0ef2bf914578f4222e62e2572ab3cedf85"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1011,
+          "sha256": "e4a14ee8e0b5095e5f7f669f67edda98d88bc8a644942f4f74e0407de74ff137"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 3045,
+          "sha256": "a3a7440e4edf9c3ae23e31ce787141f15a969b4df62299f25d51b95be274d0c0"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 14,
+          "sha256": "128c637531fb80934b9740b6ae7c560da0b4344473e74a4be56d4a2015f2642e"
+        },
+        {
+          "path": "series_style.py",
+          "bytes": 17231,
+          "sha256": "a0b8b08067e7b619450e7d2bd7aeeaf744ebd06cc361f6d1519399b0305ea9e7"
+        },
+        {
+          "path": "tests/synthetic_selftest.py",
+          "bytes": 6502,
+          "sha256": "13737a3baf98b1ab74359c79f010006f825aee02c4c13dae20802f8ba3e5603c"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "file_count": 12,
+      "total_bytes": 41714,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 109,
+          "sha256": "2ea5d4226dd9d942d9c2448f0497a9af0390682af42391f2846ce2670014e42c"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 7365,
+          "sha256": "c643e70cd006f9b193789200482b758240533efd79cfbef6f442e4cf372a5cae"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 4176,
+          "sha256": "d23929a60adf93ab12c196ebf60928ea287357e6068b012fa2c756be981e0c3a"
+        },
+        {
+          "path": "audit_labels.py",
+          "bytes": 11832,
+          "sha256": "b4eb1262ffafc5a8928a3a3683b5bc612fd1d71121ac59fa0b4c04303ea144ef"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1029,
+          "sha256": "7b3fad311a0e10f3c1b3bae6130b6c24833c259370c26b52e40c65e67cf78363"
+        },
+        {
+          "path": "make_result.py",
+          "bytes": 5702,
+          "sha256": "c1058eef0d026d902b381c898904fe9dc7fbb905a7904a100b2d6ab45a3c2051"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2923,
+          "sha256": "2fc164b99d1e349b8397c06a891f617b0f27601d41acce5a9c6413ab17c24d1d"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 27,
+          "sha256": "6bd2e02cc7fb8062c409ccd303c5339477cddf67d41df395e5eb81c1dcbff952"
+        },
+        {
+          "path": "svg_label_fixture.py",
+          "bytes": 6142,
+          "sha256": "aa14447fcd2d7d7b862e62c692f69646a7d68c59ecb819fd2a95b4cc8c23356e"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 267,
+          "sha256": "e440225143ca34e0a8d104a603973a2fc1d89c22e8b3d2a8a12927e8246ca1f5"
+        },
+        {
+          "path": "tests/fixture_spec.json",
+          "bytes": 803,
+          "sha256": "9cb446bdedbd52ba341e9a0a12a310adadd008ff7965341bb58b9553faaa638a"
+        },
+        {
+          "path": "tests/test_result.py",
+          "bytes": 1339,
+          "sha256": "995bc0f97d01f0966e7582871aa8c45d010c04a9b2fa28a307b4aeaad7d505c6"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "file_count": 17,
+      "total_bytes": 86628,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "CONFIG.md",
+          "bytes": 4290,
+          "sha256": "61f2a7636e3ac0d22fc9fa302a0bcbbd512d7e80f36c00efe4895d25d3e2c87d"
+        },
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 110,
+          "sha256": "a81374588b1452f0a4a57925acf80a353986fba0a10f3950aa016dd4b88157fb"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 6989,
+          "sha256": "b63039e1ee621a6ca94286f082387cd2f8d4a01d25f0ef23ab46512a0ac1cb98"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 5522,
+          "sha256": "4b281b39d87fa248ab59caf6f8f920a5f5995e5b29a5acd630ade9520b90effb"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 981,
+          "sha256": "f94756e58393a767916110ec2eee888c50277fd512cd65a173379c1a59107080"
+        },
+        {
+          "path": "export_artwork.py",
+          "bytes": 55967,
+          "sha256": "f48dc4572bd2163bfb9f3fdfdb59c95292bff90f9a79dd66c8ca409f6b18834e"
+        },
+        {
+          "path": "make_result.py",
+          "bytes": 6127,
+          "sha256": "dbbf92ece11503318c73ea093ca16ca3a0ae912bfdec7588e176f9865faa28d3"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2838,
+          "sha256": "ac1c745cb91f73b4b217073789648f75522dca4f3d077d45adf4e5a354facbaf"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 125,
+          "sha256": "5c4c2619eec84c6a0e4eed2fb815b3a291d7fe5ca3aaf72dc2298a227f3bf8f1"
+        },
+        {
+          "path": "tests/case.json",
+          "bytes": 172,
+          "sha256": "7db3564e8df49a1ca3a91932246706ef3aa313dba17c1d2b51d20cb06509b2c0"
+        },
+        {
+          "path": "tests/eps.json",
+          "bytes": 251,
+          "sha256": "da98a4e9c5b6a64c1e56189cd2a2f1a3256aaa085b0c7688d80f71d490ac6dab"
+        },
+        {
+          "path": "tests/eps_type42_failure.json",
+          "bytes": 232,
+          "sha256": "47aebc65c702a623d1139d17c2ea73c3f4fee1ddffb0642859d0f78bd896298c"
+        },
+        {
+          "path": "tests/pdf.json",
+          "bytes": 274,
+          "sha256": "ef6ce7378b09e7a3b2d0008a2f7eae56394a10420b4e01459cdde13a007b5623"
+        },
+        {
+          "path": "tests/pdf_cmyk.json",
+          "bytes": 226,
+          "sha256": "80ee51c5d034861a74dd2383ebc985018013eef206ae4264d11f04d6d7d157b5"
+        },
+        {
+          "path": "tests/synthetic_figure.py",
+          "bytes": 559,
+          "sha256": "c75fff7dcbce27a5d52402d45e9a47197eb7db1d4ca31c933ca2e5dd572eda22"
+        },
+        {
+          "path": "tests/test_result.py",
+          "bytes": 1716,
+          "sha256": "ef2333c3198edce537176c7d17a1374626e31db0480d7154d97a9952b4238eb1"
+        },
+        {
+          "path": "tests/tiff.json",
+          "bytes": 249,
+          "sha256": "822ae86ec5e2638d560762f301d85dfc354aa277a70baebd05ca0519ff568332"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "08-paper-to-presentation",
+      "file_count": 13,
+      "total_bytes": 109614,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 107,
+          "sha256": "c111884b59f96f4123490de55e5684692676ddc925ee454e1f2386292661f338"
+        },
+        {
+          "path": "README.md",
+          "bytes": 3603,
+          "sha256": "eaaab6e1f6d0de03bbab52fd39baf4b3260e063e4e9f5e27545cb3ec2ecd722b"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 7348,
+          "sha256": "62412aa276976f2fbf144c7e478a774fc8d0dd672fcc8fa9fe2f0d002a38fb6b"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3203,
+          "sha256": "11d031991f873bee6c9f49c17325e2392e3dbc779aa07a78841004fa93d2ec58"
+        },
+        {
+          "path": "config.json",
+          "bytes": 95,
+          "sha256": "42b1fba4e21af66ce3329770ee87d68c9e5dd48e7ca17eea17be124eeba7c362"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 987,
+          "sha256": "1c3431f88fb6f0c2783033cc3c9829a6e526a36d0751c56be65e929059c6330e"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2911,
+          "sha256": "6da97a1583202447204734f559687e713feacb6a2413cfec8943d3c3d78cf438"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 120,
+          "sha256": "15e7222867e21302b696ba7d407296d43ee2fd758bde8b6feea5b238b999fefe"
+        },
+        {
+          "path": "scripts/confirm_visual.py",
+          "bytes": 5609,
+          "sha256": "369905971a44e6129c8ab8fa5a16292b3cb562f3a1f5c6dce09d83f092f12288"
+        },
+        {
+          "path": "scripts/contract_test.py",
+          "bytes": 1055,
+          "sha256": "c8f84aa29367d41cb2f6a3a6f90e6d4fe8908cff655c631cfdf87b1d2af95ee8"
+        },
+        {
+          "path": "scripts/rollback.py",
+          "bytes": 2050,
+          "sha256": "b8e72c36f8420ddbe724de7b4cc8f6710548ccdb6543894f9e5bafc24726053d"
+        },
+        {
+          "path": "scripts/run.py",
+          "bytes": 70556,
+          "sha256": "a29f3402a632b8b8c0ad57eefb81f0a9eb261a382de153c6b55d3a698c8eaeef"
+        },
+        {
+          "path": "scripts/synthetic_test.py",
+          "bytes": 11970,
+          "sha256": "c7ace37bd4cbc21e04824ed5253b3ab71592e56f3c7dc71b63356845dc8b77dc"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "09-presentation-generation-editing",
+      "file_count": 13,
+      "total_bytes": 110642,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 117,
+          "sha256": "173998fa432937740730a2fe1d06be2b26863b82a147df6721762c2ba358be3f"
+        },
+        {
+          "path": "README.md",
+          "bytes": 3800,
+          "sha256": "1dffbf0e089a6ce8e4511ceed941b871bb13ee31e077cda86ef03ec4c717259c"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 7194,
+          "sha256": "533add9a2a470fa47bfc8b368e9b2bb8d97778e1c4a9b5b98ef168473c405769"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3504,
+          "sha256": "d39da6bc8d94b85d21b6aecbe05cf41848f51af7e1cf6e9f762c4dfa8e566aba"
+        },
+        {
+          "path": "config.json",
+          "bytes": 100,
+          "sha256": "b568acb29f9335c7ceaf3c72a83728c2bdebcbddc4447ef96fff699301e07247"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 1006,
+          "sha256": "556f08784c12fe763d7a045e807d7bc33bfa4707d7eb2af8a827009574bd0040"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2857,
+          "sha256": "f352882899a7d9da2006e2f24f3f0e43e7965e361bb24259517a49ce9f368d98"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 120,
+          "sha256": "15e7222867e21302b696ba7d407296d43ee2fd758bde8b6feea5b238b999fefe"
+        },
+        {
+          "path": "scripts/confirm_visual.py",
+          "bytes": 5609,
+          "sha256": "369905971a44e6129c8ab8fa5a16292b3cb562f3a1f5c6dce09d83f092f12288"
+        },
+        {
+          "path": "scripts/contract_test.py",
+          "bytes": 1055,
+          "sha256": "c8f84aa29367d41cb2f6a3a6f90e6d4fe8908cff655c631cfdf87b1d2af95ee8"
+        },
+        {
+          "path": "scripts/rollback.py",
+          "bytes": 2050,
+          "sha256": "b8e72c36f8420ddbe724de7b4cc8f6710548ccdb6543894f9e5bafc24726053d"
+        },
+        {
+          "path": "scripts/run.py",
+          "bytes": 70556,
+          "sha256": "a29f3402a632b8b8c0ad57eefb81f0a9eb261a382de153c6b55d3a698c8eaeef"
+        },
+        {
+          "path": "scripts/synthetic_test.py",
+          "bytes": 12674,
+          "sha256": "fbd4ad4ed6c50fc6400bbd6a1070daf8fde84cc545de62ec5fd065b1cca192e6"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "package": "10-template-layout-adaptation",
+      "file_count": 13,
+      "total_bytes": 109480,
+      "limits": {
+        "files": 50,
+        "single_file_bytes": 512000,
+        "total_bytes": 2097152
+      },
+      "files": [
+        {
+          "path": "GITHUB_URL.txt",
+          "bytes": 112,
+          "sha256": "6be3a5412a3a5777974a055ff63c6bfad014dcb0e322991954f38861026a3fb9"
+        },
+        {
+          "path": "README.md",
+          "bytes": 4042,
+          "sha256": "e5959de631c29d681fcf803ffd7f469610889c8f44671346fc8e16c883910304"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 6626,
+          "sha256": "64ad82125981119f9bd5bd10616d9f2c2f72435dbe28681453338d7871296f0e"
+        },
+        {
+          "path": "SUBMISSION.md",
+          "bytes": 3250,
+          "sha256": "a05d48486f34f5b5c0dd97a8fcf53a9b2ca67b60d26db4847cb194eaae223daf"
+        },
+        {
+          "path": "config.json",
+          "bytes": 98,
+          "sha256": "1278eb4794663efc58ba673efd88d85d34ad4b4d103fc684d7b32e4566fd6441"
+        },
+        {
+          "path": "evals/trigger_cases.json",
+          "bytes": 999,
+          "sha256": "b79dfdccb2ed1aee2b799e7600524e638d54ca7b50124930d79b037c8a7103be"
+        },
+        {
+          "path": "references/acceptance.md",
+          "bytes": 2993,
+          "sha256": "1c2bb5d8bc228631e65fc2f814f568b5cc03b38bb4995e29ab7ea8f74cd8033b"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 120,
+          "sha256": "15e7222867e21302b696ba7d407296d43ee2fd758bde8b6feea5b238b999fefe"
+        },
+        {
+          "path": "scripts/confirm_visual.py",
+          "bytes": 5609,
+          "sha256": "369905971a44e6129c8ab8fa5a16292b3cb562f3a1f5c6dce09d83f092f12288"
+        },
+        {
+          "path": "scripts/contract_test.py",
+          "bytes": 1055,
+          "sha256": "c8f84aa29367d41cb2f6a3a6f90e6d4fe8908cff655c631cfdf87b1d2af95ee8"
+        },
+        {
+          "path": "scripts/rollback.py",
+          "bytes": 2050,
+          "sha256": "b8e72c36f8420ddbe724de7b4cc8f6710548ccdb6543894f9e5bafc24726053d"
+        },
+        {
+          "path": "scripts/run.py",
+          "bytes": 70556,
+          "sha256": "a29f3402a632b8b8c0ad57eefb81f0a9eb261a382de153c6b55d3a698c8eaeef"
+        },
+        {
+          "path": "scripts/synthetic_test.py",
+          "bytes": 11970,
+          "sha256": "c7ace37bd4cbc21e04824ed5253b3ab71592e56f3c7dc71b63356845dc8b77dc"
+        }
+      ],
+      "design": {
+        "description_exclusion": true,
+        "positive_cases": 2,
+        "negative_cases": 2,
+        "errors": []
+      },
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "tests": [
+    {
+      "package": "01-data-cleaning",
+      "label": "synthetic end-to-end and semantic regressions",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/01-data-cleaning/tests/test_run.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 1.118,
+      "pass": true,
+      "stdout_tail": "PASS synthetic cleaning: status semantics, no imputation/deletion, duplicate flags, contract, sources\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/clean_data.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/01-data-cleaning/tests/task.md --output /tmp/synthetic_cleaning_sidpdbfi/out --work /tmp/synthetic_cleaning_sidpdbfi/work\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "02-statistical-analysis",
+      "label": "synthetic end-to-end and semantic regressions",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/02-statistical-analysis/tests/test_run.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 9.376,
+      "pass": true,
+      "stdout_tail": "PASS synthetic statistics: Welch ANOVA, Holm, effects/CIs, missing counts, plot, contract, SQLite, pair_id alignment\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/tests/task.md --output /tmp/synthetic_stats_3os4ejk7/out --work /tmp/synthetic_stats_3os4ejk7/work\nSQLITE COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /tmp/synthetic_stats_3os4ejk7/db/case.json --task /tmp/synthetic_stats_3os4ejk7/db/task.md --output /tmp/synthetic_stats_3os4ejk7/out_db --work /tmp/synthetic_stats_3os4ejk7/work_db\nPAIRED COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/02-statistical-analysis/analyze.py --input /tmp/synthetic_stats_3os4ejk7/paired/case.json --task /tmp/synthetic_stats_3os4ejk7/paired/task.md --output /tmp/synthetic_stats_3os4ejk7/out_paired --work /tmp/synthetic_stats_3os4ejk7/work_paired\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "03-data-visualization",
+      "label": "synthetic end-to-end and semantic regressions",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/03-data-visualization/tests/test_run.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 2.755,
+      "pass": true,
+      "stdout_tail": "PASS synthetic visualization: real PNG/PDF, CI/source aggregation, units/captions, missing counts, contract\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/visualize.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/03-data-visualization/tests/task.md --output /tmp/synthetic_viz_wcvakd7d/out --work /tmp/synthetic_viz_wcvakd7d/work\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "04-multistep-analysis",
+      "label": "synthetic end-to-end and semantic regressions",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/04-multistep-analysis/tests/test_run.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 5.792,
+      "pass": true,
+      "stdout_tail": "PASS synthetic multistep: five stages, semantics, same-source report, five-stage resume, damaged-artifact recovery\nCOMMAND (run three times; third after deliberate temporary-artifact damage): /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/pipeline.py --input /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/tests/case.json --task /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/04-multistep-analysis/tests/task.md --output /tmp/synthetic_pipeline_atdhzpns/out --work /tmp/synthetic_pipeline_atdhzpns/work\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "05-series-figure-style",
+      "label": "SVG/PNG audit, evidence guard and partial contract",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/05-series-figure-style/tests/synthetic_selftest.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.835,
+      "pass": true,
+      "stdout_tail": "{\"all_pass\": false, \"checks\": 32, \"report\": \"/tmp/g01-series-style-selftest/output/technical_audit.json\"}\n{\"all_pass\": true, \"checks\": 32, \"report\": \"/tmp/g01-series-style-selftest/output/technical_audit.json\"}\nWrote /tmp/g01-series-style-selftest/output/result.json with 4 contract-required paths checked.\nWrote /tmp/g01-series-style-selftest/output/result.json with 3 contract-required paths checked.\nSynthetic-only outputs: /tmp/g01-series-style-selftest/output\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "label": "generate declared synthetic SVG fixture",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/06-bilingual-figure-labels/svg_label_fixture.py",
+        "./submissions/06-bilingual-figure-labels/tests/fixture_spec.json",
+        "${TMP}/g04"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.559,
+      "pass": true,
+      "stdout_tail": "{\"test_only\": true, \"official_model_called\": false, \"rendering\": {\"source\": {\"status\": \"rendered\", \"renderer\": \"PyMuPDF\", \"path\": \"source.png\"}, \"corrected\": {\"status\": \"rendered\", \"renderer\": \"PyMuPDF\", \"path\": \"corrected.png\"}}, \"source_sha256\": \"c565c3e27ea6a696dccc8f9a8c2732980147bd0525bcaf7f66c77306d41bd79d\", \"corrected_sha256\": \"21a4e0c721e4a52a9bb768c6f4e4c79fd59cf8c0842899f68fd3462ea9bc48e0\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "label": "reject fixture as official model evidence",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/06-bilingual-figure-labels/audit_labels.py",
+        "--ledger",
+        "${TMP}/g04/label_ledger.json",
+        "--output-dir",
+        "${TMP}/g04",
+        "--report",
+        "${TMP}/g04/label_audit.json"
+      ],
+      "expected_returncode": 1,
+      "actual_returncode": 1,
+      "duration_seconds": 0.167,
+      "pass": true,
+      "stdout_tail": "{\"passed\": 19, \"failed\": 3, \"not_run\": 0, \"all_pass\": false, \"report\": \"/tmp/buct-p2-verify-3dylqu4r/g04/label_audit.json\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "label": "explicit programmatic-only audit",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/06-bilingual-figure-labels/audit_labels.py",
+        "--ledger",
+        "${TMP}/g04/label_ledger.json",
+        "--output-dir",
+        "${TMP}/g04",
+        "--report",
+        "${TMP}/g04/label_audit.json",
+        "--allow-programmatic-test"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.153,
+      "pass": true,
+      "stdout_tail": "{\"passed\": 22, \"failed\": 0, \"not_run\": 0, \"all_pass\": true, \"report\": \"/tmp/buct-p2-verify-3dylqu4r/g04/label_audit.json\"}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "label": "reject completed result from programmatic-only audit",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/06-bilingual-figure-labels/make_result.py",
+        "--case",
+        "./submissions/06-bilingual-figure-labels/tests/case.json",
+        "--output-dir",
+        "${TMP}/g04",
+        "--status",
+        "completed",
+        "--field",
+        "images=[\"corrected.png\"]",
+        "--field-string",
+        "label_audit=label_audit.json",
+        "--field-string",
+        "ocr.status=not_run"
+      ],
+      "expected_returncode": 2,
+      "actual_returncode": 2,
+      "duration_seconds": 0.094,
+      "pass": true,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR: ValueError: missing output_contract required paths or completed verification: verification:label_audit.all_pass\n"
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "label": "write honest partial result with complete contract",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/06-bilingual-figure-labels/make_result.py",
+        "--case",
+        "./submissions/06-bilingual-figure-labels/tests/case.json",
+        "--output-dir",
+        "${TMP}/g04",
+        "--status",
+        "partial",
+        "--field",
+        "images=[\"corrected.png\"]",
+        "--field-string",
+        "label_audit=label_audit.json",
+        "--field-string",
+        "ocr.status=not_run"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.086,
+      "pass": true,
+      "stdout_tail": "Wrote /tmp/buct-p2-verify-3dylqu4r/g04/result.json; checked 4 required paths.\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "06-bilingual-figure-labels",
+      "label": "contract and partial fallback unit test",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/06-bilingual-figure-labels/tests/test_result.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.322,
+      "pass": true,
+      "stdout_tail": "PASS synthetic G04 result contract and honest partial fallback\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "result contract and visual-review guard",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/tests/test_result.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.313,
+      "pass": true,
+      "stdout_tail": "PASS synthetic S06 result contract and visual-review guard\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "real TIFF export and strict preflight",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/export_artwork.py",
+        "./submissions/07-artwork-export-preflight/tests/tiff.json",
+        "./submissions/07-artwork-export-preflight/tests/synthetic_figure.py",
+        "${TMP}/s06-tiff",
+        "--preview",
+        "--case-json",
+        "./submissions/07-artwork-export-preflight/tests/case.json",
+        "--strict"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.945,
+      "pass": true,
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-tiff/synthetic.tiff\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-tiff/preflight.json\", \"all_pass\": true, \"checks\": 14}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "real PDF export and strict preflight",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/export_artwork.py",
+        "./submissions/07-artwork-export-preflight/tests/pdf.json",
+        "./submissions/07-artwork-export-preflight/tests/synthetic_figure.py",
+        "${TMP}/s06-pdf",
+        "--preview",
+        "--case-json",
+        "./submissions/07-artwork-export-preflight/tests/case.json",
+        "--strict"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 1.174,
+      "pass": true,
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf/synthetic.pdf\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf/preflight.json\", \"all_pass\": true, \"checks\": 15}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "real EPS export and strict preflight",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/export_artwork.py",
+        "./submissions/07-artwork-export-preflight/tests/eps.json",
+        "./submissions/07-artwork-export-preflight/tests/synthetic_figure.py",
+        "${TMP}/s06-eps",
+        "--preview",
+        "--case-json",
+        "./submissions/07-artwork-export-preflight/tests/case.json",
+        "--strict"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.963,
+      "pass": true,
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps/synthetic.eps\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps/preflight.json\", \"all_pass\": true, \"checks\": 16}\n",
+      "stderr_tail": "The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.\n"
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "CMYK PDF conversion and converted-artifact preflight",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/export_artwork.py",
+        "./submissions/07-artwork-export-preflight/tests/pdf_cmyk.json",
+        "./submissions/07-artwork-export-preflight/tests/synthetic_figure.py",
+        "${TMP}/s06-pdf-cmyk",
+        "--strict"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 1.259,
+      "pass": true,
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf-cmyk/synthetic-cmyk.pdf\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-pdf-cmyk/preflight.json\", \"all_pass\": true, \"checks\": 15}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "reject Type42 EPS with missing rendered glyphs",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/export_artwork.py",
+        "./submissions/07-artwork-export-preflight/tests/eps_type42_failure.json",
+        "./submissions/07-artwork-export-preflight/tests/synthetic_figure.py",
+        "${TMP}/s06-eps-type42",
+        "--strict"
+      ],
+      "expected_returncode": 1,
+      "actual_returncode": 1,
+      "duration_seconds": 1.527,
+      "pass": true,
+      "stdout_tail": "{\"output\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps-type42/synthetic42.eps\", \"preflight\": \"/tmp/buct-p2-verify-3dylqu4r/s06-eps-type42/preflight.json\", \"all_pass\": false, \"checks\": 16}\n",
+      "stderr_tail": "The PostScript backend does not support transparency; partially transparent artists will be rendered opaque.\n"
+    },
+    {
+      "package": "07-artwork-export-preflight",
+      "label": "missing make_figure fails explicitly",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/07-artwork-export-preflight/export_artwork.py",
+        "./submissions/07-artwork-export-preflight/tests/tiff.json",
+        "${TMP}/invalid_figure.py",
+        "${TMP}/s06-invalid"
+      ],
+      "expected_returncode": 2,
+      "actual_returncode": 2,
+      "duration_seconds": 0.616,
+      "pass": true,
+      "stdout_tail": "",
+      "stderr_tail": "ERROR: TypeError: /tmp/buct-p2-verify-3dylqu4r/invalid_figure.py must define callable make_figure(); wrote failed preflight.json\n"
+    },
+    {
+      "package": "08-paper-to-presentation",
+      "label": "output_contract variants",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/08-paper-to-presentation/scripts/contract_test.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.185,
+      "pass": true,
+      "stdout_tail": "PASS synthetic presentation contract variants\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "08-paper-to-presentation",
+      "label": "real PPTX/PDF/PNG integration and negative controls",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/08-paper-to-presentation/scripts/synthetic_test.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 4.668,
+      "pass": true,
+      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/08-paper-to-presentation/scripts/run.py --input /tmp/buct-p2-paper-bv0uookk/paper/case.json --task /tmp/buct-p2-paper-bv0uookk/paper/task.md --output /tmp/buct-p2-paper-bv0uookk/paper/output --work /tmp/buct-p2-paper-bv0uookk/paper/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-paper-bv0uookk/paper/output/result.json\", \"uncertainties\": 1}\nSYNTHETIC_TEST_PASS {\"mode\": \"paper\", \"temporary_directory\": \"/tmp/buct-p2-paper-bv0uookk\", \"checks\": {\"slides\": 6, \"evidence_units\": 7, \"rendered\": true, \"theme_preserved\": true}}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "09-presentation-generation-editing",
+      "label": "output_contract variants",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/09-presentation-generation-editing/scripts/contract_test.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.199,
+      "pass": true,
+      "stdout_tail": "PASS synthetic presentation contract variants\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "09-presentation-generation-editing",
+      "label": "real PPTX/PDF/PNG integration and negative controls",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/09-presentation-generation-editing/scripts/synthetic_test.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 6.855,
+      "pass": true,
+      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/run.py --input /tmp/buct-p2-generation-x3tjyuxy/generation/case.json --task /tmp/buct-p2-generation-x3tjyuxy/generation/task.md --output /tmp/buct-p2-generation-x3tjyuxy/generation/output --work /tmp/buct-p2-generation-x3tjyuxy/generation/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-generation-x3tjyuxy/generation/output/result.json\", \"uncertainties\": 1}\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/run.py --input /tmp/buct-p2-generation-x3tjyuxy/edit/case.json --task /tmp/buct-p2-generation-x3tjyuxy/edit/task.md --output /tmp/buct-p2-generation-x3tjyuxy/edit/output --work /tmp/buct-p2-generation-x3tjyuxy/edit/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-generation-x3tjyuxy/edit/output/result.json\", \"uncertainties\": 1}\nCOMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/rollback.py --manifest /tmp/buct-p2-generation-x3tjyuxy/edit/output/versions/manifest.json --version v000_start --output /tmp/buct-p2-generation-x3tjyuxy/edit/restored.pptx\n{\"rolled_back_to\": \"v000_start\", \"source\": \"/tmp/buct-p2-generation-x3tjyuxy/edit/output/versions/v000_start.pptx\", \"destination\": \"/tmp/buct-p2-generation-x3tjyuxy/edit/restored.pptx\", \"sha256\": \"8b1154bb1744d47591ca2f12e258fa22a02898b5cc00f868667ec6c3c7f1b5c5\", \"rolled_back_at\": \"2026-12-13T13:55:59.478948+00:00\", \"history_preserved\": true}\nSYNTHETIC_TEST_PASS {\"mode\": \"generation\", \"temporary_directory\": \"/tmp/buct-p2-generation-x3tjyuxy\", \"checks\": {\"generated_slides\": 5, \"edited_slides\": [2], \"unchanged_slides\": [1, 3, 4], \"rollback_hash_match\": true}}\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "10-template-layout-adaptation",
+      "label": "output_contract variants",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/10-template-layout-adaptation/scripts/contract_test.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 0.218,
+      "pass": true,
+      "stdout_tail": "PASS synthetic presentation contract variants\n",
+      "stderr_tail": ""
+    },
+    {
+      "package": "10-template-layout-adaptation",
+      "label": "real PPTX/PDF/PNG integration and negative controls",
+      "command": [
+        "/opt/mamba/bin/python",
+        "./submissions/10-template-layout-adaptation/scripts/synthetic_test.py"
+      ],
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "duration_seconds": 3.446,
+      "pass": true,
+      "stdout_tail": "COMMAND: /opt/mamba/bin/python /run/csi/mount-root/oss/57ba86a755ddc257a8513ba861643acd/session-files/631356e6a6554501acbde/bohrium/buct-p2/submissions/10-template-layout-adaptation/scripts/run.py --input /tmp/buct-p2-template-sy7i23eq/template/case.json --task /tmp/buct-p2-template-sy7i23eq/template/task.md --output /tmp/buct-p2-template-sy7i23eq/template/output --work /tmp/buct-p2-template-sy7i23eq/template/work\n{\"status\": \"partial\", \"result\": \"/tmp/buct-p2-template-sy7i23eq/template/output/result.json\", \"uncertainties\": 1}\nSYNTHETIC_TEST_PASS {\"mode\": \"template\", \"temporary_directory\": \"/tmp/buct-p2-template-sy7i23eq\", \"checks\": {\"slides\": 3, \"theme_preserved\": true, \"picture_count\": 1, \"aspect_ratios_preserved\": true, \"all_source_text_retained\": true}}\n",
+      "stderr_tail": ""
+    }
+  ],
+  "summary": {
+    "packages": 10,
+    "package_checks_passed": 10,
+    "tests": 24,
+    "tests_passed": 24,
+    "all_pass": true
+  }
+}

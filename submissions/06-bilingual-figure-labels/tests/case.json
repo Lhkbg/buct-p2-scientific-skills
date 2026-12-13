@@ -1,0 +1,1 @@
+{"case_id":"synthetic-g04","output_contract":{"type":"object","required":["images","label_audit","ocr"],"properties":{"images":{"type":"array"},"label_audit":{"type":"string"},"ocr":{"type":"object","required":["status"],"properties":{"status":{"type":"string"}}}}}}

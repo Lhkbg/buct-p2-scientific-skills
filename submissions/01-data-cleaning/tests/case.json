@@ -1,0 +1,14 @@
+{
+  "case_id": "synthetic-cleaning-not-official-001",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string"},
+      "cleaned_data": {"type": "array"},
+      "quality_report": {"type": "object"},
+      "uncertainty": {"type": "array"}
+    },
+    "required": ["case_id", "status", "cleaned_data", "quality_report", "uncertainty"]
+  }
+}

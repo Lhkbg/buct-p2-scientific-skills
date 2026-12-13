@@ -1,0 +1,9 @@
+sample_id,analyte_mg_L,replicate
+A01,1.25,1
+A02,ND,1
+A03,<0.01,1
+A04,,1
+A05,0,1
+A06,-999,1
+A07,bad-text,1
+A07,12,1

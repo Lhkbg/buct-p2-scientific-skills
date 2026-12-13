@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"p08-positive-paper","request":"将这篇 PDF 论文重组为 8 页组会新汇报，先建证据矩阵，再按实际模板生成 PPTX、备注和逐页来源。","should_trigger":true,"expected_mode":"paper_to_new_deck"},
+    {"id":"p08-positive-scanned","request":"论文 PDF 部分页面无文本层；请保留可提取证据并标出不能核对的页，不要补造内容。","should_trigger":true,"expected_mode":"paper_to_deck_partial"},
+    {"id":"p08-negative-edit","request":"已有 20 页 deck，只修改第 3 页一句结果和第 8 页备注，其余页必须不变。","should_trigger":false,"route_to":"09-presentation-generation-editing"},
+    {"id":"p08-negative-template","request":"保持现有 deck 全部内容，只把它迁移到另一所学校的 PPT 模板。","should_trigger":false,"route_to":"10-template-layout-adaptation"}
+  ]
+}

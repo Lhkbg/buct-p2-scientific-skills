@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"p10-positive-adapt","request":"同时提供 starting_deck.pptx 和 target_template.pptx，迁移全部页面并保留文字、备注、图片比例和目标母版。","should_trigger":true,"expected_mode":"whole_deck_template_adaptation"},
+    {"id":"p10-positive-complex-object","request":"把含原生 chart 的 deck 迁到目标模板；不能可靠迁移时请明确 partial 并保留起始版本。","should_trigger":true,"expected_mode":"template_adaptation_partial"},
+    {"id":"p10-negative-new-paper","request":"只有论文 PDF 和模板，没有起始 deck，需要设计全新的学术汇报。","should_trigger":false,"route_to":"08-paper-to-presentation"},
+    {"id":"p10-negative-local-edit","request":"不换模板，只在当前 deck 第 5 页替换一个数值并附来源。","should_trigger":false,"route_to":"09-presentation-generation-editing"}
+  ]
+}

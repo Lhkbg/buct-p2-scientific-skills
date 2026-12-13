@@ -1,0 +1,9 @@
+{
+  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "cases": [
+    {"id":"d1-positive-aggregate","request":"已发表汇总表转录为 CSV，附数据字典、QC 和工单；请区分 ND、<LOD、真零并输出逐值变更日志。","should_trigger":true,"expected_mode":"conservative_cleaning"},
+    {"id":"d1-positive-missing-evidence","request":"聚合表清洗工单要求 mg/L 转 ug/mL，但没有给换算证据；请保留可做的结果并指出不能执行的部分。","should_trigger":true,"expected_mode":"conservative_cleaning_partial"},
+    {"id":"d1-negative-imputation","request":"对单细胞原始计数矩阵做缺失插补并训练细胞类型分类器。","should_trigger":false,"route_to":"specialized_omics_analysis"},
+    {"id":"d1-negative-inference","request":"比较三组均值，做 Welch ANOVA、效应量和 Holm 校正。","should_trigger":false,"route_to":"02-statistical-analysis"}
+  ]
+}

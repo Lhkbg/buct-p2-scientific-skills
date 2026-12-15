@@ -1,41 +1,23 @@
 ---
 name: academic-presentation-generation-editing
 description: >-
-  从一般科研材料生成学术汇报，或对已有 PPTX 按结构化 edit plan 做定点、可回退编辑；
-  保留未目标页，交付证据/页计划、逐页 XML 与文本 diff、不可变版本、备注及整册 PDF/PNG。
-  当任务是一般汇报生成或明确要求保留起始 deck 的局部修改时使用；论文主导的新叙事设计优先第 08 题，
-  更换整册目标模板用第 10 题；不用于无明确编辑意图的自由重建、顺手优化未目标页或复杂对象的无损迁移承诺。
+  从论文、实验记录或其他科研材料生成固定受众、时长和页数的可编辑学术 PPTX，或对已有 PPTX 做定点、可回退编辑。
+  用于证据矩阵与页计划审核、模板槽位填充、显式源图绑定、跨 run 文本替换、备注编辑、逐页科学/视觉复核及 PDF/PNG 交付。
+  仅更换整册目标模板时改用模板适配 Skill；不得用于编造研究内容、任意替换候选图片或未经请求重建未目标页。
 ---
 
-# 学术 PPT 整稿生成与局部编辑
+# 学术 PPT 生成与编辑
 
-## 先判断任务形态
+## 1. 任务识别与不可变约束
 
-- **整稿生成**：输入为研究材料与模板，没有需要保留的起始 deck。先建证据矩阵，再按固定受众、时长和页数组织整稿。
-- **局部编辑**：输入含 starting/source/input deck。以它为基底，只修改 edit plan 明确指定的页和形状；不能把整稿重建冒充局部编辑。
-- 任务文字或标签不能替代实际文件。读取 `/input/case.json`、`/input/task.md` 和 `environment/resources.yaml`，固定约束不得自行改变。
+读取 `/input/case.json`、`/input/task.md`、实际科研材料和 `environment/resources.yaml`。识别两种模式：
 
-## 阶段门控
+- **生成**：没有需要保留的起始 deck。论文主导、实验记录主导和一般科研汇报均属于本 Skill；先证据、后页序、再生成。
+- **局部编辑**：有 starting/source/input deck。以原文件为基底，只执行结构化 `edit_plan` 指定的页、形状和动作。
 
-| 模式/阶段 | 必留产物 | 通过条件与失败动作 |
-|---|---|---|
-| 整稿：证据与页计划 | evidence matrix、完整 page plan | 页数与证据 ID 有效，科学顺序经 Agent 审核；未审核的启发式初稿不得直接作为最终科学叙事。 |
-| 编辑：计划与起始快照 | edit plan、`v000_start` | 目标页、原文和动作可定位；无明确计划时保留原稿并 partial，不自由重建。 |
-| 执行与逐页差异 | PPTX、change record、slide diff | 所有请求操作 applied，所有未目标页 XML 不变；失败/越界/意外变化必须降级或回退后修正。 |
-| 整册渲染与科学检查 | PDF/全部 PNG、逐页来源和备注 | 不只检查改动页；数字、单位、图号、来源、字体和裁切均实际核对。 |
-| 契约与版本交付 | manifest、result.json | 文件真实存在、版本哈希可验证、契约字段齐全；任一必需门槛未完成即降级。 |
+固定受众、时长和页数不得自行改变。`exact_slide_count/slide_count` 表示精确页数，`min_slides` 与 `max_slides` 表示边界；显式页数不被静默截断或限制到 40 页。约束冲突时保留早期 `partial` 结果并报告。时长分配到各页并进入审核，受众决定术语深度和详略，不只写在封面。
 
-完整验收与真实异常矩阵见 `references/acceptance.md`；`evals/trigger_cases.json` 是人工设计的路由回归集，不是路由准确率实验。
-
-## 科学事实与模板红线
-
-1. 数字、单位、术语、图号、图注、结论必须能回到实际材料或起始页；不得按印象取整或补造引用。
-2. 示意图不能改称实验数据；只有实际来源图片可标为 source image。缺图时如实标记，不画虚假曲线。
-3. 真实打开模板或起始 PPTX，保留母版、layout、placeholder、theme。不得以视觉近似的默认 deck 冒充。
-4. 讲稿补充条件、读图方法、重点和过渡，不简单复制页面。非逐字改写要保留来源并复核。
-5. 缺材料、工具或明确编辑意图时交付部分结果并标记 partial；未改页面不得被“顺手优化”。
-
-## A. 整稿生成
+## 2. 执行与早期部分结果
 
 ```bash
 python /skills/weekly-skill/scripts/run.py \
@@ -43,40 +25,118 @@ python /skills/weekly-skill/scripts/run.py \
   --work /app/work --output /app/output
 ```
 
-检查 `evidence/evidence_matrix.json` 和 `evidence/page_plan.json`。启发式角色只是初稿；按原文修正研究问题、方法、关键结果、局限和结论的顺序。把完整审核计划写到 `/app/work/page_plan.json` 后复跑，或用 `--plan PATH`。每页必须含 `role/title/claim/evidence_ids/bullets/notes`，证据 ID 必须存在，页数等于输入约束。bullet 优先用原句或带截断标记的完整摘录；改写由 Agent 回查来源，脚本会标记非逐字项。
+脚本启动即写 `result.json=partial`，随后依次保存环境、来源、证据矩阵、计划、PPTX、渲染和验证记录。不得把上次运行或另一 case 的同名文件登记为本次产物。所有 JSON 采用临时文件替换写入。
 
-## B. 局部编辑
+## 3. 生成：证据、图表与页计划
 
-先从任务和材料建立 `/app/work/edit_plan.json`，再运行同一命令；也可传 `--edit-plan PATH`。不要用自由文本猜测修改目标。结构示例：
+### 3.1 建立证据矩阵
+
+从实际 PDF、DOCX、文本和表格提取来源；扫描 PDF 无文本层、DOCX 解析失败或图片无法读取时明确记录。`evidence/evidence_matrix.json` 的每个单元包含 `evidence_id`、源文件、页码/段落定位、原文、章节角色、图/表引用和原始数字。
+
+数字、单位、上下标、希腊字母、图号、图注、限定条件和不利结果不得按印象补写。示意图不得改称实验数据；真实来源图片也不能脱离原图注任意解释。
+
+### 3.2 审核页计划
+
+首次无 `--plan` 运行只生成启发式草稿，`technical_completion_ready=false`。Agent 必须查看证据矩阵和 `evidence/page_plan.json`，修正研究问题、方法、关键结果、局限和结论的取舍与顺序，并把审核后的完整计划写到 `/app/work/page_plan.json`。复跑必须显式增加 `--plan /app/work/page_plan.json`；系统不会自动执行共享 work 中可能属于旧 case 的计划或编辑文件。
+
+`page_plan.json` 的 `review_context` 给出当前证据单元和页计划哈希。审核时必须原样写入 `scientific_review.evidence_sha256` 与 `slides_sha256`；若审核中修改任何 slide，应重新计算 `slides_sha256`（对该 slides 数组做规范化 JSON 的 SHA-256），不能沿用旧哈希。该绑定证明审核记录对应当前材料与计划，不代替 Agent 对语义支持关系的判断。
+
+```json
+{
+  "scientific_review": {
+    "status": "passed",
+    "reviewed_by": "agent after reading actual sources",
+    "scope": "all slide claims, bullets, numbers, figures, limitations and timing",
+    "evidence_sha256": "review_context.evidence_sha256",
+    "slides_sha256": "审核后 slides 数组的规范化 JSON SHA-256"
+  },
+  "slides": [
+    {
+      "role": "result",
+      "title": "关键结果",
+      "claim": "经原文核对的本页主张",
+      "evidence_ids": ["E0004"],
+      "bullets": ["原文摘录或经审核且保留限定条件的改写"],
+      "asset_id": "ASSET-0003",
+      "figure_required": true,
+      "asset_review": {"status": "passed", "reviewed_by": "agent",
+                       "asset_id": "ASSET-0003", "caption_context_sha256": "当前图注上下文哈希"},
+      "time_allocation_minutes": 1.5,
+      "notes": "解释读图方法、证据条件和与下一页的过渡"
+    }
+  ]
+}
+```
+
+每页必须有 `role/title/claim/evidence_ids/bullets/notes`；页数等于约束，证据 ID 必须存在。标题页可使用 `title_source`。非逐字主张或 bullet 只有在上述科学审核通过后才可继续；无法核实的表述保留为 `partial`。
+
+### 3.3 图表只能显式绑定
+
+需要图/表时，在计划中指定 `asset_id`，并设置 `figure_required=true`。资产清单位于 `evidence/sources.json`，含来源、PDF 页码、嵌入图序号和图注上下文。同一页存在多图、图号不能唯一绑定或只有扫描页时，不选择第一张图片充数；保留空白并记录 `unresolved`，由 Agent 核对后指定。插入前还需填写 `asset_review`，其 `asset_id` 和 `caption_context_sha256` 必须对应当前资产；这表示 Agent 已核对图号、图注与本页主张，而不是引擎自动证明图义。任何必需图片插入失败或审核上下文不符都阻止完成。
+
+## 4. 局部编辑：精确定位与范围保持
+
+示例 `/app/work/edit_plan.json`：
 
 ```json
 {
   "edits": [
     {
       "slide": 2,
+      "shape_id": 4,
       "action": "replace_text",
-      "old": "起始页中实际存在的原句",
+      "old": "跨多个 run 但位于同一段落的原句",
       "new": "经来源支持的替换文本",
-      "reason": "用户要求的修改",
-      "sources": [{"source": "实际材料路径", "locator": "PDF page 4 / lines 10-12"}]
+      "expected_occurrences": 1,
+      "reason": "用户要求的数值修正",
+      "sources": [{"source": "paper.pdf", "locator": "PDF page 6", "text": "含替换依据的原文"}]
     },
-    {"slide": 3, "action": "set_title", "title": "经审核的新标题", "sources": []},
-    {"slide": 3, "action": "set_body", "bullets": ["逐条新正文"], "sources": []},
-    {"slide": 4, "action": "append_notes", "notes": "新增问答提示"}
+    {"slide": 3, "action": "append_notes", "notes": "新增过渡与问答提示"}
   ]
 }
 ```
 
-支持 `replace_text`、`set_title`、`set_body`、`set_notes`、`append_notes`。`replace_text` 找不到原文、目标页越界、没有目标 placeholder 或 action 不支持时，记录失败而不乱改其他形状。`set_title/set_body` 不会凭空指定缺失槽位。
+支持 `replace_text`、`set_title`、`set_body`、`set_notes`、`append_notes`。`shape_id` 用于消除同页多形状歧义，`expected_occurrences` 默认 1。跨 run 替换只处理同一段落，保留未受影响 run；找不到原文、命中数不符、跨段落或形状不明时不修改。`set_title/set_body` 是整槽位重写；若原槽位含粗体、斜体、上下标、超链接等显式字符格式，默认拒绝，需改用 `replace_text`，或在审核后明确 `allow_style_reset=true`。
+
+内容编辑必须给出来源和原文摘录；`source/locator/text` 必须匹配本次实际提取的来源记录，新文本中的数字和单位必须能在摘录中找到。逐字替换可直接核验；改写需增加 `scientific_review={status:"passed",reviewed_by:"agent",reviewed_text:"与 new 完全一致的新文本"}`。备注专用操作可无外部来源。仅填写非空 sources、引用矛盾数值或把编辑后文本当作自己的证据均不能通过。任一编辑失败或来源不支持均如实记录，不中止其他合法操作，但最终保持 `partial`。
 
 每次编辑交付：
 
-- `versions/v000_start.pptx`：不可变起始稿；
-- `versions/vNNN_delivery.pptx` 与 `manifest.json`：递增版本、父版本、SHA-256 和修改原因；
-- `evidence/slide_diff.json/.md`：每页 before/after 文本 diff、slide XML 哈希、目标/未目标状态；
-- `change_record.json`：本轮实际执行和失败的操作。
+- `versions/v000_start.pptx` 与递增交付版本、父版本和 SHA-256；
+- `evidence/slide_diff.json/.md`：每页实际文本和备注 diff、slide/relationship/notes 部件哈希；
+- 非目标页的 slide XML、`.rels`、备注及共享 master/layout/theme/media 不变；
+- `change_record.json`：本轮实际应用、失败、来源与原因。
 
-**逐页检查所有未目标页的 `unchanged_verified=true`，且 `all_untargeted_slides_unchanged=true`。** 若出现意外变化，不宣称局部保持成功，应回退后修正计划。回退示例：
+## 5. 渲染、科学审核与完成确认
+
+1. 重开 PPTX，检查 ZIP CRC、页数、placeholder/layout/theme 和逐页备注。
+2. 用真实 LibreOffice 在全新目录导出 `previews/presentation.pdf`，再生成全部 `slide-*.png`；旧 PDF 或旧 PNG 不得充当前版本。`render_report.json` 记录 PPTX、PDF、逐张 PNG 哈希、页尺寸和 PDF 字体。
+3. 查看全部最终 PNG，并核对 `page_evidence.json`。逐页确认文字裁切、对象重叠、字体与符号、图号/图注、来源忠实性；自动边界检查不替代科学或视觉判断。
+4. 在 `/app/work/final_review.json` 记录同一 PPTX 哈希、科学审核和每页结果：
+
+```json
+{
+  "pptx_sha256": "当前 presentation.pptx 的 SHA-256",
+  "scientific_review": {"status": "passed", "reviewed_by": "agent",
+                        "evidence_mapping_sha256": "当前 page_evidence.json 的 SHA-256"},
+  "slides": [
+    {"slide": 1, "status": "passed", "text_clipping": true, "overlap": true,
+     "font_and_symbols": true, "figures_and_captions": true, "source_fidelity": true}
+  ]
+}
+```
+
+其中五个检查字段的 `true` 表示该项已通过，不是“存在缺陷”。每页均须记录，页数与整册一致。随后执行：
+
+```bash
+python /skills/weekly-skill/scripts/confirm_visual.py \
+  --output-dir /app/output --visual-reviewed \
+  --review-json /app/work/final_review.json
+```
+
+确认器核对 PPTX、PDF、PNG、当前版本和审核记录。首次运行、无渲染器、科学审核缺失、任一对象/来源/契约门槛未过均为 `partial`；不能仅以技术文件齐全写 `completed`。
+
+## 6. 回退
 
 ```bash
 python /skills/weekly-skill/scripts/rollback.py \
@@ -84,31 +144,13 @@ python /skills/weekly-skill/scripts/rollback.py \
   --version v000_start --output /app/output/presentation.pptx
 ```
 
-回退前校验版本哈希，保存当前文件为 `.before-rollback.pptx`，并写 `rollback_record.json`；历史不会被删除。
+回退先校验哈希，保留唯一时间戳备份，并登记一个新的 rollback 当前版本。旧 PDF/PNG 与完成状态立即失效，结果降为 `partial`；必须重新渲染、逐页审核和确认。
 
-## 整册验证与结果
-
-无论整稿还是局部编辑，都必须：
-
-1. 重开 PPTX，核对固定页数、ZIP 完整性、placeholder/layout/theme 与逐页备注。
-2. 用真实 LibreOffice 导出 `previews/presentation.pdf`，生成全部 `slide-*.png`；检查所有页而非只检查改动页。
-3. 检查 `render_report.json` 的 PDF 页数、文本块越界和实际版本；检查 `boundary_checks.json`，并人工看文本裁切、图片、字体与重叠。
-4. 核对 `page_evidence.json`：每页主张、来源定位和 bullet 逐字性检查；用户编辑的新文本若无来源要标为不确定。
-5. 确认 `result.json` 含 `case_id`、真实状态、不确定性及原 `output_contract` 全部顶层字段。未知字段保持空值并标 partial，不能编造。
-
-首次运行即使技术就绪也只写 `partial`。实际查看全部最终 PNG 后，对同一 PPTX 执行：
+## 7. 合成回归测试
 
 ```bash
-python /skills/weekly-skill/scripts/confirm_visual.py \
-  --output-dir /app/output --visual-reviewed
-```
-
-确认器校验 PPTX 与 render report、当前版本 manifest 的 SHA-256 以及整册页数；任何文件变化或技术/契约门槛未过都会拒绝。确认后再编辑会使旧确认失效，必须重新渲染和查看。
-
-## 本地合成测试
-
-```bash
+python /skills/weekly-skill/scripts/contract_test.py
 python /skills/weekly-skill/scripts/synthetic_test.py
 ```
 
-测试在 `/tmp` 分别真实运行 5 页整稿生成与 4 页起始稿局部编辑，检查仅第 2 页变化、其余三页 XML 哈希不变、整册 PDF/PNG、版本链和回退后 SHA-256 与起始稿完全一致。它不是官方案例或对照实验。
+测试使用动态生成的合成文本、模板和起始 deck，覆盖审核门控、显式源图、跨 run 编辑、备注 diff、非目标资源保持、非法页码、契约路径和回退失效。没有 LibreOffice 时使用真实 `--no-render` 路径，所有结果保持 `partial`；这不是官方案例、基础 Agent 对照或科学有效性证据。

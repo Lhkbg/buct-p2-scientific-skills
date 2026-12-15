@@ -1,40 +1,39 @@
-# 09 学术 PPT 生成与编辑 — 提交说明
+# SUBMISSION
 
-## 好任务
+## 1. Skill metadata
 
-同一科研材料需要频繁变成组会、答辩或评审演示，也常在既有稿上只改少数页面。真实风险包括整稿无主线、数字和图号漂移、图表被伪造，以及局部修改意外改坏其他页、无法比较或回退。本作品同时覆盖“从材料生成整稿”和“以实际起始 deck 做定点编辑”，把科学证据、页面保持和版本审计作为完成条件，而不是只交一个看起来像 PPT 的文件。
+- name: `academic-presentation-generation-editing`
+- license: `CC-BY-SA-4.0`
+- target challenge: `ppt-6ad93034`
+- engine: `evidence-first-template-pptx-v2`
 
-## 好作品
+## 2. 前版问题定位与修正范围
 
-通用引擎从实际输入生成证据矩阵和可审核页计划，再基于真实模板生成整稿；有起始 deck 时切换到局部编辑，只执行结构化 edit plan。支持 run 级文本替换、标题/正文 placeholder 编辑和备注替换/追加。每次保留不可变起始版本与递增交付版本，记录操作原因、来源、SHA-256 和父子关系。
+前版公开总分为 66.3333，逐项评分日志未获授权访问，因此以下均为源码审计发现，不冒充官方逐项扣分。
 
-局部编辑前后逐页比较 slide XML 哈希、形状和文本，输出 unified diff；未目标页若意外变化会降级状态。`rollback.py` 校验快照哈希后恢复，并保存回退前文件与记录。整稿和编辑都交付可编辑 PPTX、内嵌/独立讲稿、页级证据、真实 PDF/逐页 PNG、模板与字体记录、边界和合同验证。
+- **科学内容门控不足**：启发式页计划可能直接技术完成；证据 ID 有效但未必支持该页主张。新版要求逐页来源映射和计划科学审核，改写主张无审核时保持 `partial`。
+- **图表可能错配**：旧实现可能选择页面第一张图，或全局第一张图。新版只接受计划中的唯一 `asset_id`，保留图号、页码和图注上下文，缺失/歧义/插入失败均显式降级。
+- **编辑破坏范围过大**：旧跨 run 替换会展平文本框。新版执行同段落精确替换并保留未目标 run；非目标页的 slide、关系、备注及共享 master/layout/theme/media 全部比较。
+- **状态与产物可能不一致**：旧回退不更新当前版本和结果状态，渲染目录可能复用。新版采用 run ID、原子 JSON、新渲染目录、PDF/PNG 哈希和追加式回退。
+- **完成判定过宽**：新版增加科学计划、图表绑定、ZIP CRC、契约类型/路径及逐页科学/视觉审核门槛。
 
-```bash
-python /skills/weekly-skill/scripts/run.py \
-  --input /input/case.json --task /input/task.md \
-  --output /app/output --work /app/work
-```
+## 3. 实际效果与使用价值
 
-自由文本任务由 Agent 先审成 `/app/work/edit_plan.json` 或 `page_plan.json`；脚本不猜测科学修改。详见 `SKILL.md` 和 `README.md`。
+支持论文/材料主导的新 deck 和已有 deck 的局部编辑。固定页数、受众、时长进入约束与页计划；标题、正文、备注和源图都保持可编辑。生成采用“证据矩阵→Agent 审核页计划→模板填充→整册审核”的两阶段流程，避免把未经审核的启发式提纲当成科研结论。
 
-## 好效果（真实本地合成测试，不是官方结果）
+编辑支持 `shape_id`、预期命中次数、来源摘录和失败隔离；备注-only 修改也产生真实 diff。`result.json` 在运行早期即存在，异常或资源不足时仍保留可审计的部分产物。
 
-测试命令：
+## 4. 工程与学术复核
 
-```bash
-python bohrium/buct-p2/submissions/09-presentation-generation-editing/scripts/synthetic_test.py
-```
+- 原子写入、运行隔离和旧产物哈希校验防止错误登记；
+- PPTX 重开、ZIP CRC、主题/母版/layout、备注和边界检查均留痕；
+- 科学审核覆盖主张、数字、单位、图号、图注、限定条件与不利结果；
+- 自动几何检查不声称证明科学有效性或视觉质量。
 
-测试在 `/tmp` 动态创建文本研究材料、简单 python-pptx 模板和 4 页起始 deck，实际执行两个流程：
+## 5. 本地合成验证
 
-1. **整稿生成**：5 页 PPTX 成功重开，固定页数正确，逐页备注与证据齐全；LibreOffice 24.2.7.2 导出 5 页 PDF 和 5 张 PNG；无页面几何越界。首次技术就绪结果为 partial，逐页查看后才确认 completed。
-2. **局部编辑**：只替换第 2 页一句合成文本；实际 diff 显示 changed slides 为 `[2]`，unchanged slides 为 `[1,3,4]`，所有未目标页 slide XML 哈希不变；4 页 PDF/PNG 渲染成功。逐页查看 4 张 PNG 后，确认器对当前 PPTX/render/version 哈希完成确认。
-3. **回退**：从 manifest 恢复 `v000_start`，恢复文件与起始 deck 的 SHA-256 完全一致。人工抽查了编辑页 PNG，替换文本和原模板样式可见。
-4. **负向编辑**：越界页码被记录为 `status=failed`，`all_requested_edits_applied=false`，不会被报告为全部完成。独立 `contract_test.py` 覆盖列表字符串、字段对象、properties/required 与 fields 契约。
+`contract_test.py` 与 `synthetic_test.py` 使用动态合成输入，覆盖 5 页审核后生成、证据/计划/图注哈希绑定、跨 run 编辑、备注 diff、非目标资源保持、非法编辑、精确页数、契约类型/路径和回退失效。负向路径还覆盖显式起始稿文件名歧义、旧 work 计划、编辑计划自我引用、矛盾数字/单位、非连续 slide 部件编号及形式审核绕过。当前 Windows 会话未安装 LibreOffice，因此测试使用 `--no-render`，结果保持 `partial`；未声称真实渲染、官方案例或基础 Agent 对照通过。
 
-未进行基础 Agent 对照，不宣称相对质量/效率提升或 benchmark 得分。已读取原题 API 任务书；需登录的公开官方案例材料不可得，**未运行官方案例**。所有测试数字均为合成软件夹具，不是科研数据。
+## 6. GitHub 与限制
 
-## 已知限制
-
-自由文本编辑需 Agent 审核成计划；XML 不变证明的是页面元素未变，不声称 ZIP 字节级不变。复杂原生 chart、公式或任意形状重构不自动处理；边界技术检查不替代整册视觉与科学检查。缺少编辑计划、模板、材料或渲染器时保留部分结果并如实降级。
+仓库地址：`Lhkbg/buct-p2-scientific-skills`。本工作目录的重做版本不等于已推送 main，也不据此申报 GitHub 加分。扫描 PDF、复杂动画和 PowerPoint 专有功能仍需人工处理或额外验证。

@@ -1,23 +1,23 @@
 ---
-name: academic-template-layout-adaptation
+name: presentation-template-layout-adaptation
 description: >-
-  将已有科研 PPTX 整册迁移到另一个指定目标模板，真实继承 master/layout/placeholder/theme，
-  保留源文字、备注与图片比例，交付可编辑 PPTX、逐页适配/差异记录、整册 PDF/PNG 和可回退版本。
-  仅当同时提供 starting deck 与 target template 且主要目标是模板/格式适配时使用；论文或材料新建汇报用第 08/09 题，
-  不换模板的局部修改用第 09 题；不承诺原生 chart、SmartArt、OLE、动画等复杂对象自动无损迁移。
+  将已有学术 PPTX 整册迁移到另一个目标模板的 master/layout/theme，保留源内容、页序、备注和原生对象。
+  适用于明确提供 starting deck 与 target template 的模板替换、横纵比适配和批量版式一致化；逐页核对文本、关系部件、图片裁剪/旋转、图表及视觉结果。
+  没有起始 deck、需要从论文设计新汇报，或只做局部内容编辑时，应使用生成/编辑 Skill。
 ---
 
-# 学术 PPT 模板与格式适配
+# 学术 PPT 模板与版式适配
 
-## 输入与不可妥协条件
+## 1. 路由和双输入
 
-1. 读取 `/input/case.json`、`/input/task.md`、实际 starting deck、target template 和科研材料，并检查 `environment/resources.yaml`。固定受众、时长和页数不得自行改动。
-2. 指定模板必须真实打开并作为输出 Presentation 的基底。保留 master/layout/placeholder/theme，记录 theme 部件哈希和数量变化；不得用默认模板或只复制配色冒充继承。
-3. 起始页科学文本按原文迁移，图号、数字、单位和备注不擅自改写。不能把示意图、装饰图或占位图称为实验数据，也不能创造新图号或数值。
-4. 图片使用源像素宽高比等比适配，不拉伸；默认不裁切。原生 chart 不能可靠迁移时如实记录并保留起始稿，不把栅格截图伪装成可编辑图表。
-5. 全部页面都需检查，不能只修封面和前三页。缺模板、起始稿、字体或渲染器时保留部分结果并标 partial/failed。
+读取 `/input/case.json`、`/input/task.md`、起始 deck、目标模板、科研材料和 `environment/resources.yaml`。本 Skill 要求两个不同且明确的 PPTX：
 
-## 执行
+- `starting_deck`：内容、页序和原始备注的来源；
+- `target_template`：目标画布、master/layout/theme 和占位符体系。
+
+缺少或混淆任一输入时保留可用的起始快照和早期 `partial` 结果，不用默认 deck 生成冒充模板适配。不得为匹配页数静默删除或合并源页；源页数与显式约束冲突时全部保留并报告。
+
+## 2. 执行
 
 ```bash
 python /skills/weekly-skill/scripts/run.py \
@@ -25,49 +25,69 @@ python /skills/weekly-skill/scripts/run.py \
   --work /app/work --output /app/output
 ```
 
-当实际输入同时含 starting deck 和 target template 时，脚本进入整册适配：打开两个文件，保留起始稿快照，从目标模板新建每页并选择有相应标题/正文 placeholder 的 layout，迁移原文字、备注和实际图片。theme/master/layout 不通过“重画相似页面”伪造。
+脚本启动即写 `result.json=partial`，所有状态变化采用原子 JSON 写入。每次运行有独立 `run_id`，只有本轮哈希一致的 PPTX 才能登记为有效部分产物。
 
-若没有起始 deck，本 Skill 不进入推荐执行路径：论文主导的新汇报转第 08 题，一般材料整稿生成转第 09 题。不要仅因脚本保留兼容回退就在缺少起始稿时自动重建整稿。
+## 3. 原生对象迁移，而非标题/正文重建
 
-## 阶段门控
+逐页按源布局名称、placeholder 类型、索引和几何签名选择目标布局。删除新页上的示范内容后，深复制源 shape XML，并迁移每个 shape 实际使用的关系部件：
 
-| 阶段 | 必留产物 | 通过条件与失败动作 |
-|---|---|---|
-| 双文件与范围锁定 | starting deck、target template、输入快照 | 两个 PPTX 均可打开；缺其一时停止适配并按上段路由，不用默认 deck 替代。 |
-| 母版与内容迁移 | PPTX、template audit、逐页 source/output 记录 | theme/master/layout 保留；源文字、备注和图片逐项核对；原生复杂对象不能迁移时显式降级。 |
-| 整册技术检查 | 边界、版本、PDF/全部 PNG、validation | 页数、ZIP、渲染页数、图片比例和 crop 合格；任何失败修复后重跑整册检查。 |
-| 视觉与契约验收 | 全页视觉记录、result.json | 查看所有页面；源页删减、文字丢失、图片失败、未迁移 chart 或契约字段未解决均不得 completed。 |
+- 普通文本与 run 级格式；
+- 表格、组合形状及其递归子对象；
+- 原生 chart、chart 工作簿及相关关系；
+- 图片原始 blob、裁剪和旋转；
+- 可复制的其他相关 OLE/媒体部件。
 
-完整验收与异常矩阵见 `references/acceptance.md`；`evals/trigger_cases.json` 是人工设计的路由回归集，不是跨软件兼容性证明。
+源对象坐标按源/目标画布比例统一缩放，不用固定安全边界覆盖目标模板。若源、目标宽高比不同，保留每个对象原有几何比例，不擅自把科学图片拉伸成另一比例。页级动画、切换、评论及未能复制的关系对象会登记为未迁移并阻止完成；不得把“shape XML 已复制”表述为所有 PowerPoint 功能均兼容。
 
-## 模板与整册审核清单
+每页原始备注保留在输出备注开头，之后仅追加固定的迁移说明。科研材料原文只有实际出现在源页时才进入该页 `page_evidence.json`，不追加到讲稿，也不仅凭常见图号建立关联；无匹配材料时不添加“本页无可用直接证据”等互相矛盾的备注。
 
-### 真实继承
+## 4. 完整性和一致性审计
 
-检查 `evidence/template_audit.json` 与 `template_adaptation.json`：
+`evidence/template_adaptation.json` 至少包含：
 
-- `before/after` 的实际模板路径、slide size、master/layout 数量和每个 placeholder 的 idx/type；
-- 每页输出 layout 名称，theme 文件 SHA-256 是否保持；
-- `theme_typefaces` 和 `explicit_run_fonts`，以及 `environment.json` 的实际字体清单；
-- 不把“哈希相同”夸大成所有软件均无任何渲染差异，仍需整册导出检查。
+- 源/目标 PPTX 及 SHA-256、全部源页与输出页的对应关系；
+- 目标 theme/master/layout 哈希与数量是否保持，输出 layout 是否来自目标；
+- 源/目标画布、布局选择及统一缩放比例；
+- 递归源/输出对象数、文本排序集合、表格/chart/group 记录；
+- 图片 blob、源/输出 crop、rotation 和实际纵横比；
+- 每个克隆错误、未迁移对象及页级功能；
+- 原备注是否逐页保持；
+- 内容标题位置、图片比例和整册一致性。
 
-### 内容与图表
+`page_evidence.json` 链接源 deck 的实际文本/备注；科研材料仅作为额外证据，不能据此自动改写源科学内容。`scientific_source_ready=true` 仅表示源内容保持与来源忠实性门槛已通过，不表示起始 deck 的科学结论得到独立论文验证。`boundary_checks.json` 检查顶层对象和组合形状整体是否越界；组合子对象由递归对象清单核对，但其局部坐标不被误当作幻灯片绝对坐标。几何检查不把阴影或文字视觉溢出称为已经解决。
 
-- 逐页比较 `source_texts` 与 `output_texts`，科学文字和原备注不得丢失。
-- 每页来源定位到 starting deck 页码及科研材料；改写必须能回到来源。
-- 检查每张迁移图片的 `source_aspect_ratio`、`output_aspect_ratio`、`aspect_error` 和 crop；误差应小于 0.001，默认四边 crop 为 0。
-- 检查 `native_charts_not_copied` 和 uncertainties。不要把未迁移 chart 隐去，也不要捏造数据绑定。
+## 5. 版本、渲染与逐页审核
 
-### 批量一致性与渲染
+交付保留 `versions/v000_start.pptx`、`v000_template.pptx` 和递增适配版本。随后：
 
-- `batch_consistency` 检查内容页标题框位置、整册图片比例、theme 字体/颜色继承策略。
-- `boundary_checks.json` 检查所有形状页面几何边界；`render_report.json` 检查真实 PDF 页数、所有 PDF 文本块越界、渲染器版本和实际命令。
-- 逐张查看 `previews/slide-*.png`：标题层级、正文换行、页脚、字体回退、颜色对比、图片清晰度和元素重叠。技术检查不能代替视觉检查。
-- 核对所有页内嵌备注和 `notes/speaker_notes.md`。讲稿用于解释与过渡，不复制整页正文。
+1. 重开 PPTX，检查 ZIP CRC、页数、目标 layout/theme、原生 chart/table/group、图片和备注。
+2. 用真实 LibreOffice 在全新目录生成 `previews/presentation.pdf` 和每页 PNG；报告 PPTX/PDF/PNG 哈希、PDF 字体和页尺寸。不得复用旧 `work/lo-render` 或缺少页面时仍沿用上一次 PNG。
+3. 查看全部最终 PNG，核对文字裁切、重叠、字体与符号、图号/图注和来源忠实性。批量位置一致不等于每页视觉正确。
+4. 在 `/app/work/final_review.json` 记录当前 PPTX 哈希、科学审核和每页检查：
 
-## 版本与交付
+```json
+{
+  "pptx_sha256": "当前 presentation.pptx 的 SHA-256",
+  "scientific_review": {"status": "passed", "reviewed_by": "agent",
+                        "evidence_mapping_sha256": "当前 page_evidence.json 的 SHA-256"},
+  "slides": [
+    {"slide": 1, "status": "passed", "text_clipping": true, "overlap": true,
+     "font_and_symbols": true, "figures_and_captions": true, "source_fidelity": true}
+  ]
+}
+```
 
-保留 `v000_start`、递增交付版本、父版本、SHA-256、修改原因和回退能力：
+五个检查字段的 `true` 表示该项已通过。每页均须记录，然后执行：
+
+```bash
+python /skills/weekly-skill/scripts/confirm_visual.py \
+  --output-dir /app/output --visual-reviewed \
+  --review-json /app/work/final_review.json
+```
+
+任一对象丢失、页级功能未迁移、科学来源未通过、渲染缺失、契约路径无效或审核记录不匹配时保持 `partial`。自动检查本身不会把结果提升为 `completed`。
+
+## 6. 回退
 
 ```bash
 python /skills/weekly-skill/scripts/rollback.py \
@@ -75,27 +95,13 @@ python /skills/weekly-skill/scripts/rollback.py \
   --version v000_start --output /app/output/presentation.pptx
 ```
 
-最终至少交付：
+回退校验版本哈希，保留唯一备份，创建新的 rollback 当前版本并更新 manifest。旧 PDF/PNG 和视觉确认立即失效，结果保持 `partial`，直至重新渲染和逐页确认。
 
-- `presentation.pptx`、`previews/presentation.pdf`、全部逐页 PNG；
-- `evidence/page_evidence.json`、`page_level_gold.json`（本次来源映射，非官方金标准）；
-- `evidence/template_adaptation.json`、`template_audit.json`、`batch_consistency` 记录；
-- 备注、环境/字体记录、渲染/边界/验证记录、版本和修改记录；
-- `result.json`，包含 `case_id`、真实状态、不确定性及原 `output_contract` 全部顶层字段。
-
-只有实际存在的文件可登记。合同未知字段保持空值并将状态降为 partial。首次运行即使技术就绪也只写 `partial`；实际查看全部最终 PNG 后，对同一 PPTX 执行：
+## 7. 合成回归测试
 
 ```bash
-python /skills/weekly-skill/scripts/confirm_visual.py \
-  --output-dir /app/output --visual-reviewed
-```
-
-确认器核对 PPTX、render report、当前版本 manifest 的 SHA-256 和整册页数。确认后任何内容变化都要求重新渲染、查看与确认，不能沿用旧视觉记录。
-
-## 本地合成测试
-
-```bash
+python /skills/weekly-skill/scripts/contract_test.py
 python /skills/weekly-skill/scripts/synthetic_test.py
 ```
 
-测试仅在 `/tmp` 创建目标模板、3 页起始 deck、文本和一张故意被拉伸的 2:1 合成图片，实际执行模板迁移和 LibreOffice 渲染，验证所有源文本、theme/master/layout、图片比例、不裁切、逐页备注、页数与整册 PNG。它不是官方案例或科学结果。
+测试动态生成不同画布和主题的源/目标 PPTX，覆盖表格、原生 chart 与工作簿、组合形状、run 格式、重复文本、图片裁剪/旋转、原备注、缺失双输入和页数冲突。没有 LibreOffice 时使用真实 `--no-render` 路径并保持 `partial`；测试不代表官方案例结果、PowerPoint/LibreOffice 全功能兼容或基础 Agent 对照增益。

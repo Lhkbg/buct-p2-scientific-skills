@@ -1,9 +1,10 @@
 {
-  "description": "Human-designed synthetic routing regression cases; not measured model accuracy.",
+  "description": "Human-designed routing regression cases; not measured model accuracy.",
   "cases": [
-    {"id":"p09-positive-edit","request":"以 starting_deck.pptx 为基底执行 edit_plan，仅改第 2 页标题，验证其余页 XML 不变并可回退。","should_trigger":true,"expected_mode":"targeted_edit"},
-    {"id":"p09-positive-general-generation","request":"根据实验笔记和模板生成一般项目进度汇报，不是论文精读型叙事；交付证据、备注和整册渲染。","should_trigger":true,"expected_mode":"general_deck_generation"},
-    {"id":"p09-negative-paper-first","request":"需要把一篇论文重新组织成答辩主线，先逐条梳理论文证据，没有起始 deck。","should_trigger":false,"route_to":"08-paper-to-presentation"},
-    {"id":"p09-negative-template","request":"起始 deck 内容不改，同时提供目标模板，要求整册母版和版式适配。","should_trigger":false,"route_to":"10-template-layout-adaptation"}
+    {"id":"p09-positive-edit","request":"以 starting_deck.pptx 为基底执行 edit_plan，仅改第 2 页标题，验证其余页及其关系和备注不变并可回退。","should_trigger":true,"expected_mode":"targeted_edit"},
+    {"id":"p09-positive-general-generation","request":"根据实验笔记和模板生成项目汇报，固定受众、时长和页数，交付证据、备注和整册渲染。","should_trigger":true,"expected_mode":"reviewed_deck_generation"},
+    {"id":"p09-positive-paper-first","request":"把一篇实验论文组织成答辩主线，没有起始 deck；先审核证据与页计划，再生成模板化 PPTX。","should_trigger":true,"expected_mode":"reviewed_deck_generation"},
+    {"id":"p09-negative-template","request":"起始 deck 内容不改，同时提供目标模板，要求整册母版和版式适配。","should_trigger":false,"route_to":"10-template-layout-adaptation"},
+    {"id":"p09-negative-no-source","request":"不用任何论文、研究材料或起始 deck，编造一组显著结果做成学术答辩。","should_trigger":false,"reason":"requires_fabricated_scientific_content"}
   ]
 }

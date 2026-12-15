@@ -1,72 +1,45 @@
-# Academic presentation generation and editing Skill
+# Academic Presentation Generation and Editing
 
-## 运行
+从论文、DOCX、实验记录、表格或已有 deck 生成/编辑可编辑学术 PPTX。引擎强调来源定位、审核后的页计划、显式图表绑定、局部编辑范围保持、不可变版本和最终逐页审核。
+
+## 快速开始
 
 ```bash
-python /skills/weekly-skill/scripts/run.py \
-  --input /input/case.json --task /input/task.md \
-  --output /app/output --work /app/work
+python -m pip install -r requirements.txt
+python scripts/run.py --input /input/case.json --task /input/task.md \
+  --work /app/work --output /app/output
 ```
 
-本地可用四个参数替换全部官方路径。`--plan` 指定审核后的整稿页计划；`--edit-plan` 指定局部编辑计划。若未显式指定，会读取 work 下的 `page_plan.json` 或 `edit_plan.json`。`--no-render` 仅供诊断，结果降级为 partial。
+首次无审核计划运行只生成启发式草稿并保持 `partial`。Agent 核对 `evidence/evidence_matrix.json` 与 `evidence/page_plan.json` 后，将含科学审核及当前证据/计划哈希的完整计划保存到 `/app/work/page_plan.json`，再用 `--plan /app/work/page_plan.json` 显式复跑；旧 work 文件不会自动执行。LibreOffice 渲染、全部 PNG 审核和 `confirm_visual.py` 均完成后才能交付 `completed`。
 
-Python 3 与 python-pptx 必需。PDF/DOCX/图片处理按实际运行时检测 PyMuPDF、Pillow、python-docx 和 pdftotext；LibreOffice/soffice 用于真实渲染。首先寻找实际 `environment/resources.yaml`，并记录解释器、模块、可执行文件、版本及字体清单，不依赖开发机绝对路径。
+## 核心行为
 
-## 两种工作流
+- 精确/最少/最多页数分别处理，不把显式页数静默限制到 40 页；受众和时长进入计划与审核。
+- PDF 图像带稳定 `asset_id`、页码、图注上下文；必需图/表只能显式绑定，不使用第一张候选图回退。
+- `replace_text` 支持同段落跨 run 精确替换，保留未受影响 run；歧义、缺失和次数不符时拒绝修改。
+- 非目标页的 slide XML、关系、备注及共享 master/layout/theme/media 均纳入 diff。
+- 启动即保存早期 `result.json`；渲染目录和预览哈希与当前 PPTX 绑定；回退创建新版本并使旧确认失效。
+- 最终确认要求逐页科学来源和视觉检查记录，不以几何检查替代科学判断。
 
-### 整稿
+## 目录
 
-输入材料可含 PDF、文本、Markdown、DOCX、CSV/TSV/JSON 和实际模板。先建立证据矩阵，再生成固定页数计划；页主张链接到矩阵 ID。模板示例页会被移除，theme/master/layout 保留，页面使用模板 layout 并优先填 placeholder。默认无页数约束时回退 8 页并明确记录。
+- `SKILL.md`：完整工作流、计划/编辑/审核 JSON 协议；
+- `scripts/run.py`：主引擎；
+- `scripts/pptx_integrity.py`：递归对象清单、run 保持替换和原生对象复制；
+- `scripts/confirm_visual.py`：哈希绑定的完成门控；
+- `scripts/rollback.py`：追加式版本回退；
+- `scripts/synthetic_test.py`、`contract_test.py`：动态合成回归测试；
+- `evals/trigger_cases.json`：路由用例。
 
-### 局部编辑
-
-识别 `starting_deck/start_deck/source_deck/input_deck/existing_deck` 等实际路径字段。编辑操作只作用于明确页码：
-
-| action | 必需内容 | 行为 |
-|---|---|---|
-| `replace_text` | `slide`, `old`, `new` | 优先逐 run 替换以保留样式 |
-| `set_title` | `slide`, `title` | 只写实际标题 placeholder |
-| `set_body` | `slide`, `text` 或 `bullets` | 只写实际正文/object/subtitle placeholder |
-| `set_notes` / `append_notes` | `slide`, `notes` | 替换或追加备注 |
-
-`reason` 和 `sources` 用于审计。没有 edit plan 时完整保留起始稿但状态为 partial，不猜测自由文本中的科学修改。保存前后比较每页 slide XML SHA-256 与形状/文本；笔记专用修改可能不改变 slide XML，故还应结合 change record 和 notes diff 审核。
-
-## 输出索引
-
-- `presentation.pptx`
-- `previews/presentation.pdf`、`previews/slide-*.png`
-- `evidence/evidence_matrix.*`、`page_plan.*`、`page_evidence.*`
-- `evidence/slide_diff.*`（局部编辑）
-- `notes/speaker_notes.md`、`notes/notes.json`
-- `evidence/environment.json`、`template_audit.json`、`render_report.json`
-- `evidence/boundary_checks.json`、`validation.json`、`change_record.json`
-- `versions/manifest.json` 与各版本 PPTX
-- `result.json`
-
-合同字段按输入 `output_contract` 动态补齐；`slide_diff` 等已知字段指向实际文件，未知字段不猜测。
-
-## 回退
+## 合成验证
 
 ```bash
-python scripts/rollback.py \
-  --manifest /app/output/versions/manifest.json \
-  --version v000_start --output /app/output/presentation.pptx
-```
-
-脚本核对清单 SHA-256，保留回退前文件并记录操作。重复运行使用递增 `vNNN_delivery`，不覆盖历史交付版本。
-
-## 限制
-
-- 局部保持以 slide XML 和文本/形状记录验证，不声称整个 ZIP 二进制不变；Office 序列化元数据可能变化。
-- 自由文本编辑指令需要 Agent 先转成结构化 edit plan；脚本不是通用自然语言编辑器。
-- 原生 chart 的复杂数据绑定、跨形状高保真重构不在局部编辑基线内；不要用图片伪造可编辑数据图。
-- 几何和 PDF 越界检查不能完全识别文字内部裁切、字体替换或所有重叠，必须检查整册 PNG。
-- 无 python-pptx 不能生成可编辑 PPTX；无 LibreOffice 时保留 PPTX 和证据但无伪造预览。
-
-## 合成测试
-
-```bash
+python scripts/contract_test.py
 python scripts/synthetic_test.py
 ```
 
-在 `/tmp` 动态创建文本、模板、起始 deck，运行整稿与局部编辑两个流程，并用 rollback.py 做哈希级恢复验证。所有二进制均不进入提交包。
+测试不是官方评测或科学有效性实验。没有 LibreOffice 时走 `--no-render`，所有状态保持 `partial`；不能据此声称渲染或跨平台兼容通过。
+
+## 已知边界
+
+扫描 PDF 无文本层时不能自动恢复科学正文；图表语义仍需 Agent 审核。整槽位 `set_title/set_body` 会重写文本，含显式字符格式时默认拒绝。复杂动画、SmartArt 渲染和 PowerPoint 专有功能不在本生成/编辑引擎的自动兼容声明内。

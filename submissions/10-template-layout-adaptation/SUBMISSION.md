@@ -1,42 +1,39 @@
-# 10 学术 PPT 模板与格式适配 — 提交说明
+# SUBMISSION
 
-## 好任务
+## 1. Skill metadata
 
-把学术演示迁到指定模板，不是换一组颜色。母版、版式和 placeholder 必须真实继承，原科学文字、图号、数字、备注和图表比例不能丢失，整册而非前几页都要通过渲染检查。本作品针对“实际起始 deck + 实际目标模板 + 科研材料 → 可编辑且可复核的新稿”，同时显式暴露复杂对象无法迁移的边界。
+- name: `presentation-template-layout-adaptation`
+- license: `CC-BY-SA-4.0`
+- target challenge: `ppt-710fbc72`
+- engine: `evidence-first-template-pptx-v2`
 
-## 好作品
+## 2. 前版问题定位与修正范围
 
-引擎同时打开起始 deck 和目标模板，以目标 Presentation 为基底新建所有映射页，按标题/正文 placeholder 选择 layout。模板示例页被移除，但 theme、master、layout 和 placeholder 结构保留；前后 theme 部件 SHA-256、版式数量、槽位、字体和页面 layout 均落盘。
+前版公开总分为 68，逐项评分日志未获授权访问；以下为源码审计发现，不作为官方逐项扣分清单。
 
-源页文本与原备注迁移到目标槽位，图片从实际 blob 读取原生像素比例并等比完整显示，默认不裁切。`template_adaptation.json` 逐页记录源/目标文本、图片比例误差、crop、未迁移原生 chart，并检查内容页标题位置一致性。输出包括 PPTX、整册真实 PDF/PNG、页级证据、讲稿、环境/字体/渲染/边界记录、不可变起始版本、递增交付版本和可执行回退。
+- **内容迁移不完整**：旧实现主要迁移标题、正文、直接图片和备注，可能遗漏表格、组合形状、富文本、chart 关系、裁剪与旋转。新版深复制 shape XML 及实际使用的关系部件，并递归核对源/输出对象。
+- **科学说明自相矛盾**：旧版适配页会统一添加“本页无可用直接证据”。新版保留原备注，只在科研材料实际匹配时追加证据定位。
+- **输入路由不严格**：缺少起始 deck 或目标模板时可能退回 deck 生成。新版要求不同且明确的双输入，失败时保留起始快照和 `partial`。
+- **状态证据不足**：新版补充 run ID、原子结果写入、ZIP CRC、目标 theme/layout 审计、真实渲染哈希、追加式回退和逐页科学/视觉确认。
 
-```bash
-python /skills/weekly-skill/scripts/run.py \
-  --input /input/case.json --task /input/task.md \
-  --output /app/output --work /app/work
-```
+## 3. 实际效果与使用价值
 
-缺材料或工具不伪造成功；原生 chart、SmartArt、OLE 等不能可靠跨 deck 迁移时明确记录，不以截图冒充可编辑数据图。详见 `SKILL.md` 和 `README.md`。
+适配保留全部源页和页序，根据源布局与目标 placeholder 签名选择 layout，再按画布比例统一缩放对象。目标 master/layout/theme 不因重建正文而被默认主题替换。图表保持原生 chart 和工作簿关系，图片保留 blob、裁剪、旋转及实际纵横比，组合形状按递归子对象审计。
 
-## 好效果（真实本地合成测试，不是官方结果）
+对于动画、切换、评论或复制失败的对象，系统明确列出未迁移项并阻止完成，不把“标题和正文存在”当作整册内容保持。
 
-测试命令：
+## 4. 工程与学术复核
 
-```bash
-python bohrium/buct-p2/submissions/10-template-layout-adaptation/scripts/synthetic_test.py
-```
+- 起始 deck、目标模板和适配版本均有独立快照与 SHA-256；
+- 源/输出文本、备注、对象数、chart/table/group 和图片几何逐页比较；
+- 源 deck 本身作为直接来源，科研材料只提供额外证据，不自动改写科学内容；
+- 真实渲染后逐页核对字体、符号、图号、图注、重叠和裁切；
+- 对象数量或边界检查不单独证明科学忠实性或视觉质量。
 
-测试在 `/tmp` 动态创建简单目标模板、3 页起始 deck、研究文本和一张 400×200（2:1）的合成图片，并故意在起始 deck 中把图片拉成 3×3 英寸。实际运行通过：
+## 5. 本地合成验证
 
-- 输出 3 页 PPTX 可重开，所有源页文字逐行保留，原备注存在；
-- 目标模板 theme 哈希、master/layout 数保持一致；
-- 迁移图片输出恢复为 2:1，比例误差小于 0.001，四边 crop 均为 0；
-- 内容页标题框位置一致，无页面几何越界；
-- LibreOffice 24.2.7.2 实际导出 3 页 PDF，PyMuPDF 生成 3 张 PNG；
-- `template_adaptation` 原合同字段指向实际 JSON，页级证据、版本及渲染记录齐备。首次技术就绪结果保持 `partial`；实际查看全部 3 张 PNG 后，`confirm_visual.py` 对同一 PPTX/render/version 哈希确认完成。含图片页正文和等比图片同时可见。
+`synthetic_test.py` 动态构造 4:3 源 deck 和不同主题的 16:9 目标模板，实际覆盖 5 页、表格、原生 chart/工作簿、group、富文本、重复文本、同 blob 不同裁剪/旋转图片、原备注、缺失双输入、页数冲突和旧确认污染。目标 layout 另置同名不同内容的媒体部件，保存重开后核对科学图片与工作簿哈希。当前 Windows 会话未安装 LibreOffice，测试使用 `--no-render`，结果保持 `partial`；未声称真实渲染、官方案例或基础 Agent 对照通过。
 
-没有进行基础 Agent 对照，因此不声称相对增益或 benchmark 分数。已读取原题 API 任务书；需登录的公开官方案例材料不可得，**未运行官方案例**。测试图片明确标为合成非数据图，不是科研证据。
+## 6. GitHub 与限制
 
-## 已知限制
-
-跨 deck 原生 chart/SmartArt/OLE/动画高保真迁移未完整实现；不能迁移的对象会保留在起始版本并明确警告。多图布局、公式和字体替换仍需人工整册检查。theme 哈希一致不等于任意环境渲染完全一致；技术边界检查不替代视觉检查。
+仓库地址：`Lhkbg/buct-p2-scientific-skills`。本工作目录的重做版本不等于已推送 main，也不据此申报 GitHub 加分。SmartArt/OLE 等复杂关系对象仍需实际案例验证；未迁移的页级功能会明确降级。

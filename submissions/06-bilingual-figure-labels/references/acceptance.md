@@ -11,8 +11,11 @@
 | `label_ledger.json` | 每标签有 id、before、target、语言、对象、bbox 和版本 | 目标字符串逐字来自输入；对应关系不明即停止该标签 |
 | 正式编辑记录 | 实际模型调用、参数、原始返回和错误齐全 | 不用程序化 fixture 代替正式模型；局部文字层也不能成为跳过模型的理由 |
 | 每个指定版本成品图 | 可完整解码，尺寸/扩展名符合案例，版本数量恰好 | 实际查看整句和整图；无额外语言、漏字、重复字或术语改写 |
-| `label_audit.json` | 文字声明、bbox、重叠、保护区、非目标像素和 OCR 状态可检查 | 保护区外漂移必须解释并复核；像素相同不证明科学语义，OCR 通过不替代视觉 |
-| `result.json` | case_id、契约、三态、真实路径与限制 | 模型/文字/视觉/版本任一硬门槛未完成不得 completed |
+| 确定性文字层 | 容器内排版/换行/字号自最大试到 min；容器外像素恒等（含常量漂移检测） | 容器交保护区、字体缺字形、墨迹超容器均拒绝渲染标 unresolved；不缩到不可读、不删限定语、不改指示目标 |
+| 正式模型证据 | `--official-model-called` 必须绑定 `--background-image` 与 `--model-evidence` | 原图副本冒充模型清理被拒绝；缺证据保持 partial |
+| `label_audit.json` | 文字声明、bbox⊆容器、重叠、保护区、非目标像素、强制 sha 绑定参考且整容器比对的 `raster_text_pixel_exact`、版本精确、`--case` 案例 target/语言绑定与 OCR 状态 | 缺参考/sha/容器即失败；缩小 bbox 无效；保护区外任何非零漂移失败；未绑定案例不得 completed；像素相同不证明全部科学语义，OCR 通过不替代视觉 |
+| 人工视觉验收 | ledger `human_visual_review=true` 且各标签 `visual_check.status=passed` | 脚本默认 not_reviewed，不自动洗白；未实际看图不得 completed |
+| `result.json` | case_id、契约、三态、真实路径与限制；completed 需审计 case_id 一致、ledger_sha256 新鲜、非 programmatic、人工视觉/模型/案例绑定通过、images 非空且逐项存在并与审计 outputs 一致、当前图像与参考 sha256 与审计记录一致；status/case_id 禁止 --field 覆写 | 模型/文字/视觉/版本/契约/ledger 与图像新鲜度任一硬门槛未完成不得 completed |
 
 ## 状态判定
 

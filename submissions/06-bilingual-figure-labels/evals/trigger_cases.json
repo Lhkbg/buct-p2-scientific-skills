@@ -4,6 +4,8 @@
     {"id":"g04-positive-exact","request":"按对照表把标签逐字改为“催化剂\\nCatalyst”和“Temperature (K)”，只交双语版并审计保护区外像素。","should_trigger":true,"expected_mode":"exact_label_edit"},
     {"id":"g04-positive-uncertain-target","request":"目标标签对应对象不清楚；请停止该标签而不是猜术语，保留其他可确认修改并报告部分完成。","should_trigger":true,"expected_mode":"guarded_label_edit"},
     {"id":"g04-negative-redesign","request":"保持所有文字不变，重新设计整张机制图的图标、布局和系列风格。","should_trigger":false,"route_to":"05-series-figure-style"},
+    {"id":"g04-positive-long-label","request":"把短标签换成含科学限定语的长双语标签；先在容器内语义换行再试字号，放不下就标 unresolved，不删限定语。","should_trigger":true,"expected_mode":"deterministic_layout"},
+    {"id":"g04-negative-extra-language","request":"案例只要英文版，但提示用中文提问；额外再交一份纯中文版以备选用。","should_trigger":false,"route_to":"reject_unrequested_language_version"},
     {"id":"g04-negative-free-translation","request":"没有目标文字或对照表，直接把整张英文图自动翻译成你认为合适的中文。","should_trigger":false,"route_to":"request_exact_targets_or_human_translation"}
   ]
 }

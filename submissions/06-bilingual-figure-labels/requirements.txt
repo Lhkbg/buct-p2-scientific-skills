@@ -1,2 +1,5 @@
-PyMuPDF>=1.24
 Pillow>=10.0
+# Optional: SVG fixture rendering only; the deterministic raster path needs no PyMuPDF.
+PyMuPDF>=1.24
+# A real CJK font (e.g. Noto Sans CJK / Microsoft YaHei) and a Latin font must exist
+# in the runtime font directories for exact bilingual glyph rendering.

@@ -79,6 +79,9 @@ def main():
         result["visual_inspection"] = {"status": "stale_after_rollback", "record": None}
         result["uncertainties"] = list(result.get("uncertainties", [])) + [
             f"Rollback {label} requires fresh rendering, scientific review and visual confirmation."]
+        if isinstance(result.get("delivery_summary"), dict):
+            result["delivery_summary"]["status"] = "partial"
+            result["delivery_summary"]["unresolved"] = list(result["uncertainties"])
         dump(result_path, result)
     validation_path = root / "evidence/validation.json"
     if validation_path.is_file():

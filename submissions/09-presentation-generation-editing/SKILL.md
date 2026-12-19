@@ -2,8 +2,10 @@
 name: academic-presentation-generation-editing
 description: >-
   从论文、实验记录或其他科研材料生成固定受众、时长和页数的可编辑学术 PPTX，或对已有 PPTX 做定点、可回退编辑。
-  用于证据矩阵与页计划审核、模板槽位填充、显式源图绑定、跨 run 文本替换、备注编辑、逐页科学/视觉复核及 PDF/PNG 交付。
-  仅更换整册目标模板时改用模板适配 Skill；不得用于编造研究内容、任意替换候选图片或未经请求重建未目标页。
+  用于证据矩阵与页计划审核、动作标题与 ghost-deck 叙事检查、模板槽位填充、显式源图绑定、跨 run 文本替换、
+  备注编辑、逐页科学/视觉复核及 PDF/PNG 交付。
+  不用于编造研究内容、结果或引用，不用于无约束替换/生成候选图片，不用于只要求局部编辑却重建整册 deck，
+  不用于纯商业路演/营销 pitch 或脱离内容的纯视觉改版；仅更换整册目标模板时改用模板适配 Skill。
 ---
 
 # 学术 PPT 生成与编辑
@@ -27,6 +29,19 @@ python /skills/weekly-skill/scripts/run.py \
 
 脚本启动即写 `result.json=partial`，随后依次保存环境、来源、证据矩阵、计划、PPTX、渲染和验证记录。不得把上次运行或另一 case 的同名文件登记为本次产物。所有 JSON 采用临时文件替换写入。
 
+### 2.1 阶段门控（必须按序通过）
+
+| 阶段门控 | 通过条件 | 未通过时 |
+|---|---|---|
+| G1 输入与来源 | 真实读取 case.json / task.md / 材料；缺失、扫描无文本层、依赖不可用写入 uncertainties | 仍写出结构化 `result.json`；`partial` 或 `failed` |
+| G2 证据与页计划 | 每页 claim / bullet 有 evidence 定位且数字/比较类主张已绑定 evidence_id；改写或新写内容须 `scientific_review=passed` 且哈希绑定当前证据与 slides | 只交付启发式草稿并保持 `partial` |
+| G2+ 学术叙事检查 | 内容页标题为动作/主张句（非 “Methods”“结果” 式标签）；ghost deck 仅凭标题可读出 gap→method→evidence→limitation→conclusion；来源含局限时至少一页覆盖；各页 `time_allocation_minutes` 之和与要求时长一致（±10% 或 0.5 分钟）；每个结果页只承载一个主主张（多主张须 `multi_claim_justification`）；讲稿含讲解指导、过渡与预计提问而非抄 bullets | 保持 `partial`，按 `validation.action_titles_ok / ghost_deck_coherent / limitations_coverage_ok / timing_ok / result_focus_ok / notes_quality_ok` 与 `evidence/narrative_checks.json` 逐项修正 |
+| G3 图表绑定 | `asset_id` 来自 `sources.json`，`asset_review.caption_context_sha256` 匹配当前资产 | 该页记 `unresolved/failed`，不得用第一张图充数 |
+| G4 渲染与版面 | 真实 PDF/PNG 由当前 PPTX 生成，页数一致，无越界或超出页面的文本块；生成的幻灯片保持原生可编辑文本/对象，不是整页位图 | 保持 `partial`，不得声称视觉或导出一致 |
+| G5 逐页科学/视觉确认 | 查看全部最终 PNG 与 `page_evidence.json` 后写 `final_review.json`，`confirm_visual.py --visual-reviewed` 校验哈希 | 保持 `partial` |
+
+只有 G1–G5（含 G2+）全部通过（`confirm_visual.py` 返回 0）才输出 `status=completed`；任何门未过为 `partial`，致命错误为 `failed`。叙事检查结果写入 `evidence/page_plan.json`（`ghost_deck`、`limitations_coverage`、`timing`、`result_focus`、`notes_quality`）与 `evidence/narrative_checks.json`，并在 `evidence/validation.json` 逐项给出布尔值；`prepare_review.py plan` 遇到主题标签式标题、缺指导的讲稿、未覆盖局限、计时之和不符或 ghost deck 问题会返回非 0 并列出问题。这些是确定性的质量信号，不代替 Agent 对语义与视觉的判断。完整验收清单、三态决策与异常矩阵见 `references/acceptance.md`；人工设计的正负路由回归样例见 `evals/trigger_cases.json`（是静态回归样例，不代表模型路由准确率）。
+
 ## 3. 生成：证据、图表与页计划
 
 ### 3.1 建立证据矩阵
@@ -40,6 +55,26 @@ python /skills/weekly-skill/scripts/run.py \
 首次无 `--plan` 运行只生成启发式草稿，`technical_completion_ready=false`。Agent 必须查看证据矩阵和 `evidence/page_plan.json`，修正研究问题、方法、关键结果、局限和结论的取舍与顺序，并把审核后的完整计划写到 `/app/work/page_plan.json`。复跑必须显式增加 `--plan /app/work/page_plan.json`；系统不会自动执行共享 work 中可能属于旧 case 的计划或编辑文件。
 
 `page_plan.json` 的 `review_context` 给出当前证据单元和页计划哈希。审核时必须原样写入 `scientific_review.evidence_sha256` 与 `slides_sha256`；若审核中修改任何 slide，应重新计算 `slides_sha256`（对该 slides 数组做规范化 JSON 的 SHA-256），不能沿用旧哈希。该绑定证明审核记录对应当前材料与计划，不代替 Agent 对语义支持关系的判断。
+
+为减少手抄哈希错误，可用 `prepare_review.py plan` 在你看过证据矩阵并修改完草案后回填绑定哈希（`--reviewed-by` 是审核者身份声明，只有真审过才可传入）：
+
+```bash
+python /skills/weekly-skill/scripts/prepare_review.py plan \
+  --output /app/output --draft /app/output/evidence/page_plan.json \
+  --out /app/work/page_plan.json --reviewed-by "agent after reading evidence"
+```
+
+它按当前 slides 重新计算 `slides_sha256`；对带 `asset_id` 的页，按 `evidence/sources.json` 回填匹配的 `asset_review` 与 `caption_context_sha256`。若 `figure_required=true` 却没有 `asset_id`，或 `asset_id` 在资产清单中缺失/不唯一，会返回非 0 并列出问题。
+未指定输出语言时，标题与讲稿语言按材料正文自动选择中文或英文（task.md 写「用中文/用英文」可强制）。
+
+审核计划必须满足以下学术叙事规则（也是 `prepare_review.py plan` 与 `run.py --plan` 的检查项）：
+
+- **动作标题**：每个内容页标题必须是完整主张句（含动词、数值或比较），不得只写 “Methods / Results / Discussion / 研究背景 / 关键证据 1” 这类主题标签，也不得只是短名词短语（如 “A lightweight domain adaptation method”）。标题页保留论文标题即可。
+- **Ghost deck 测试**：只看标题序列也应能读出研究故事（背景/问题 → 方法 → 结果 → 局限 → 结论）。角色顺序颠倒、标题重复或无法独立成线时保持 `partial`。这是启发性信号，不替代语义审核。
+- **每页一个主主张**：结果页只承载一个主证据单元（另可附带一个图表证据单元）。若确需并列多个发现，须在该页填写 `multi_claim_justification` 说明原因。
+- **局限不得消失**：来源材料含局限/限制/不足/未来工作时，至少一页（`role=limitation` 或引用该局限证据的页面）必须覆盖；不得为压页数丢弃。页数紧张时可将局限证据附在结论页并保留 `evidence_ids`。
+- **计时一致**：各页 `time_allocation_minutes` 之和须等于 `duration_minutes`（允许 ±10% 或 0.5 分钟）；缺失时引擎按均分补齐并在 `result.json.assumptions` 说明。
+- **讲稿质量标准**：`notes` 要写讲解指导（强调什么、如何读图、与下一页的过渡、预计提问），不得只是复制 bullets 或 claim；可写下担心/存疑的科学或视觉问题到该页 `analysis` 字段，供最终复核时逐页对照。
 
 ```json
 {
@@ -62,17 +97,22 @@ python /skills/weekly-skill/scripts/run.py \
       "asset_review": {"status": "passed", "reviewed_by": "agent",
                        "asset_id": "ASSET-0003", "caption_context_sha256": "当前图注上下文哈希"},
       "time_allocation_minutes": 1.5,
-      "notes": "解释读图方法、证据条件和与下一页的过渡"
+      "notes": "先讲本页唯一主主张，再指坐标轴与图例读图并说明样本/条件限制；过渡到下一页方法；预计提问：该结果是否受样本限制？",
+      "analysis": "可选：记录本页尚存疑的科学或视觉问题，供最终逐页复核对照"
     }
   ]
 }
 ```
 
-每页必须有 `role/title/claim/evidence_ids/bullets/notes`；页数等于约束，证据 ID 必须存在。标题页可使用 `title_source`。非逐字主张或 bullet 只有在上述科学审核通过后才可继续；无法核实的表述保留为 `partial`。
+每页必须有 `role/title/claim/evidence_ids/bullets/notes`；页数等于约束，证据 ID 必须存在。标题页可使用 `title_source`。数字、比较、结果类主张必须绑定 `evidence_ids`，否则 `evidence_binding_issue` 会阻止完成。非逐字主张或 bullet 只有在上述科学审核通过后才可继续；无法核实的表述保留为 `partial`。
 
 ### 3.3 图表只能显式绑定
 
-需要图/表时，在计划中指定 `asset_id`，并设置 `figure_required=true`。资产清单位于 `evidence/sources.json`，含来源、PDF 页码、嵌入图序号和图注上下文。同一页存在多图、图号不能唯一绑定或只有扫描页时，不选择第一张图片充数；保留空白并记录 `unresolved`，由 Agent 核对后指定。插入前还需填写 `asset_review`，其 `asset_id` 和 `caption_context_sha256` 必须对应当前资产；这表示 Agent 已核对图号、图注与本页主张，而不是引擎自动证明图义。任何必需图片插入失败或审核上下文不符都阻止完成。
+需要图/表时，在计划中指定 `asset_id`，并设置 `figure_required=true`。资产清单位于 `evidence/sources.json`，含来源、PDF 页码、嵌入图序号和图注上下文。PDF 页面没有嵌入位图时（矢量图表或文本表格），引擎按 Figure/Table 图注锚点裁切页面区域生成资产（`origin` 以 `caption-anchored page region crop` 开头，同样带页码、图注上下文与 `figure_table_refs`）；`Fig. 1`/`Figure 1` 归一为同一匹配键，同一资产不会在默认计划中重复绑定。同一页存在多图、图号不能唯一绑定或只有扫描页时，不选择第一张图片充数；保留空白并记录 `unresolved`，由 Agent 核对后指定。插入前还需填写 `asset_review`，其 `asset_id` 和 `caption_context_sha256` 必须对应当前资产；这表示 Agent 已核对图号、图注与本页主张，而不是引擎自动证明图义。任何必需图片插入失败或审核上下文不符都阻止完成。
+
+### 3.4 原生可编辑对象
+
+正文始终写入真实文本占位符/文本框，表格与图表保持模板原生对象；只有经 `asset_id` 显式绑定的来源图片才作为图片插入（命名 `Source image; evidence-bound; not generated data`），且不覆盖整页。`validation.native_objects` 记录每页文本形状、图片、表格、图表数量与整页位图标记，`validation.native_objects_ok` 在生成模式下要求每页有可编辑文本且不存在整页栅格图片。渲染后仍需逐页确认文字未裁切、图注与来源一致。
 
 ## 4. 局部编辑：精确定位与范围保持
 
@@ -126,7 +166,7 @@ python /skills/weekly-skill/scripts/run.py \
 }
 ```
 
-其中五个检查字段的 `true` 表示该项已通过，不是“存在缺陷”。每页均须记录，页数与整册一致。随后执行：
+其中五个检查字段的 `true` 表示该项已通过，不是“存在缺陷”。每页均须记录，页数与整册一致。可在逐页看过全部 PNG 后，用 `prepare_review.py final --output /app/output --out /app/work/final_review.json --reviewed-by "<审核者>"` 生成与当前 `presentation.pptx` 和 `page_evidence.json` 哈希一致的骨架（同样只在完成审核后才可传入 `--reviewed-by`）。随后执行：
 
 ```bash
 python /skills/weekly-skill/scripts/confirm_visual.py \
@@ -153,4 +193,22 @@ python /skills/weekly-skill/scripts/contract_test.py
 python /skills/weekly-skill/scripts/synthetic_test.py
 ```
 
-测试使用动态生成的合成文本、模板和起始 deck，覆盖审核门控、显式源图、跨 run 编辑、备注 diff、非目标资源保持、非法页码、契约路径和回退失效。没有 LibreOffice 时使用真实 `--no-render` 路径，所有结果保持 `partial`；这不是官方案例、基础 Agent 对照或科学有效性证据。
+测试使用动态生成的合成文本、模板和起始 deck，覆盖审核门控、显式源图、跨 run 编辑、备注 diff、非目标资源保持、非法页码、契约路径和回退失效（另含页数措辞解析、语言检测、`prepare_review.py` 绑定、动作标题/ghost deck/局限覆盖/计时/讲稿质量检查与跨 run 精确次数替换）。没有 LibreOffice 时使用真实 `--no-render` 路径，所有结果保持 `partial`；这不是官方案例、基础 Agent 对照或科学有效性证据。
+渲染回退：LibreOffice 查找 PATH、`SOFFICE_PATH` 与常见安装路径；PNG 渲染优先 PyMuPDF，缺失时回退 `pdftoppm`（`text_bounds_checked=false` 会如实记录）。
+
+## 8. 自主运行与假设记录
+
+评测或批处理环境可能没有交互用户：所有步骤非交互执行，不因缺少确认而停住或等待提问。遇到未指定项按最小假设继续，并把假设逐条写入 `result.json.assumptions` 与 `evidence/validation.json`（如无模板使用默认母版、页数未指定采用默认值、未提供受众/时长、来源无明确局限）。任何科学、渲染或视觉门槛未完成时保持 `partial`，不得为了产出 `completed` 放宽门槛或编造对照数据。最终产物仍以 `result.json.delivery_summary`（mode、status、slide_count、language、key_decisions、unresolved、artifact_paths、assumptions）作为统一摘要，供程序或评审直接读取。
+
+## 9. 交付回复模板
+
+```markdown
+- 模式：generation / targeted_edit / template_adaptation
+- 状态：completed / partial / failed（说明哪些门已过、哪些未过）
+- 页数与语言：N 页，zh/en；受众与时长：...
+- 关键决定：证据单元数、计划是否经科学审核、模板/母版保持、图表绑定（asset_id）、版本与回退点
+- 未解决项：未绑定的图、未确认的科学/视觉项、降级渲染、契约未映射字段（逐条列出）
+- 产物路径：presentation.pptx、previews/presentation.pdf + slide-*.png、evidence/page_evidence.json、
+  evidence/page_plan.json、evidence/narrative_checks.json、notes/speaker_notes.md、versions/manifest.json、result.json
+- 假设：result.json.assumptions（如无模板默认母版、无时长未校时等）
+```

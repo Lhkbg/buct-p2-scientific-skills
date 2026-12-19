@@ -288,14 +288,37 @@ def _paragraph_replacement(paragraph: Any, old: str, new: str) -> dict[str, Any]
             "last_suffix": "" if first is last else suffix}
 
 
+def _has_meaningful_format(properties: Any) -> bool:
+    """Only explicit ON-values count; PowerPoint often writes b="0"/i="0" as an explicit off."""
+    if str(properties.get("b", "")).lower() in {"1", "true"}:
+        return True
+    if str(properties.get("i", "")).lower() in {"1", "true"}:
+        return True
+    underline = properties.get("u")
+    if underline not in (None, "none"):
+        return True
+    strike = properties.get("strike")
+    if strike not in (None, "noStrike"):
+        return True
+    cap = properties.get("cap")
+    if cap not in (None, "none"):
+        return True
+    baseline = properties.get("baseline")
+    if baseline not in (None, "0"):
+        return True
+    return bool(properties.xpath(".//a:hlinkClick"))
+
+
 def has_explicit_character_formatting(shape: Any) -> bool:
-    """Detect character-level scientific formatting that wholesale text reset would lose."""
+    """Detect character-level scientific formatting that wholesale text reset would lose.
+
+    Explicitly disabled attributes (b="0", i="0", u="none", baseline="0") do not count as
+    formatting, otherwise ordinary PowerPoint runs would block every set_title/set_body edit.
+    """
     if not getattr(shape, "has_text_frame", False):
         return False
-    for properties in shape.element.xpath(".//a:rPr"):
-        if any(key in properties.attrib for key in ("b", "i", "u", "baseline", "strike", "cap")):
-            return True
-        if properties.xpath(".//a:hlinkClick"):
+    for properties in shape.element.xpath(".//a:rPr | .//a:defRPr"):
+        if _has_meaningful_format(properties):
             return True
     return False
 
@@ -304,8 +327,9 @@ def safe_replace_text(slide: Any, old: str, new: str, shape_id: Any = None,
                       expected_occurrences: int = 1) -> int:
     """Replace text within paragraphs without rebuilding a whole text frame.
 
-    A replacement spanning runs retains unaffected run formatting. Matches spanning
-    paragraph boundaries or ambiguous shapes are refused rather than flattened.
+    Every occurrence (including repeated occurrences inside one paragraph) is counted
+    first. A count mismatch, a match spanning paragraph boundaries, or an ambiguous
+    shape raises without changing any text. Unaffected runs keep their formatting.
     """
     if not old:
         raise ValueError("replace_text requires nonempty old")
@@ -318,21 +342,42 @@ def safe_replace_text(slide: Any, old: str, new: str, shape_id: Any = None,
         candidates = [shape for shape in candidates if shape.shape_id == wanted]
         if not candidates:
             raise ValueError(f"Target shape_id not found or has no text frame: {wanted}")
-    plans = []
-    for shape in candidates:
-        for paragraph in shape.text_frame.paragraphs:
-            remaining = paragraph
-            plan = _paragraph_replacement(remaining, old, new)
-            if plan is not None:
-                plans.append(plan)
     if expected_occurrences < 1:
         raise ValueError("expected_occurrences must be positive")
-    if len(plans) != expected_occurrences:
-        raise ValueError(f"Expected {expected_occurrences} replacement(s), found {len(plans)}; no text changed")
-    for plan in plans:
-        plan["first"].text = plan["replacement"]
-        for run, _, _ in plan["affected"][1:-1]:
-            run.text = ""
-        if plan["last"] is not plan["first"]:
-            plan["last"].text = plan["last_suffix"]
-    return len(plans)
+    targets: list[tuple[Any, int]] = []
+    total = 0
+    for shape in candidates:
+        for paragraph in shape.text_frame.paragraphs:
+            count = "".join(run.text for run in paragraph.runs).count(old)
+            if count:
+                targets.append((paragraph, count))
+                total += count
+    if total != expected_occurrences:
+        raise ValueError(f"Expected {expected_occurrences} replacement(s), found {total}; no text changed")
+    # First pass: replace each occurrence with a unique private-use marker so that a replacement
+    # text containing ``old`` cannot be matched again by the next pass.
+    markers: list[str] = []
+    for paragraph, count in targets:
+        for _ in range(count):
+            marker = f"\uE000R{len(markers)}\uE001"
+            plan = _paragraph_replacement(paragraph, old, marker)
+            if plan is None:
+                raise ValueError("Replacement target could not be located inside paragraph runs")
+            plan["first"].text = plan["replacement"]
+            for run, _, _ in plan["affected"][1:-1]:
+                run.text = ""
+            if plan["last"] is not plan["first"]:
+                plan["last"].text = plan["last_suffix"]
+            markers.append(marker)
+    # Second pass: put the real replacement text into the run that now holds each marker.
+    if markers:
+        for shape in candidates:
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    text = run.text
+                    for marker in markers:
+                        if marker in text:
+                            text = text.replace(marker, str(new))
+                    if text != run.text:
+                        run.text = text
+    return len(markers)

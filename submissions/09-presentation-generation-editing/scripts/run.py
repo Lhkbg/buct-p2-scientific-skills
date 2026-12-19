@@ -221,6 +221,120 @@ def select_assets(files: list[dict[str, str]], task_text: str) -> tuple[Path | N
     return template, deck, sources
 
 
+CAPTION_LABEL_RE = re.compile(r"^(fig(?:ure)?\.?|table|图|表)\s*([A-Za-z]?\d+[A-Za-z]?)\s*[:：.\-–—]?\s*(.*)$", re.I)
+
+
+def ref_key(ref: str) -> str:
+    """Canonical comparison key so 'Fig. 1', 'Figure 1' and 'FIG 1' match the same figure."""
+    text = norm(ref).lower().replace(".", " ")
+    text = re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"^fig(?:ure)?\b", "fig", text)
+
+
+def _ink_ratio(page: Any, rect: Any) -> float:
+    try:
+        import fitz
+        pix = page.get_pixmap(clip=rect, matrix=fitz.Matrix(1.2, 1.2), alpha=False)
+        samples = pix.samples
+        if not samples:
+            return 0.0
+        step = 3 * max(1, len(samples) // 18000)
+        dark = total = 0
+        for i in range(0, len(samples) - 2, step):
+            total += 1
+            if min(samples[i], samples[i + 1], samples[i + 2]) < 235:
+                dark += 1
+        return dark / max(1, total)
+    except Exception:
+        return 0.0
+
+
+def extract_vector_regions(page: Any, text: str, page_no: int, path: Path, work: Path,
+                           assets: list[dict[str, Any]], warnings: list[str]) -> int:
+    """Caption-anchored page-region assets for vector figures / text tables (no embedded image)."""
+    try:
+        import fitz
+    except Exception:
+        return 0
+    added = 0
+    try:
+        blocks = [b for b in page.get_text("blocks") if len(b) >= 5 and norm(b[4])]
+        drawings = []
+        for drawing in page.get_drawings():
+            rect = drawing.get("rect")
+            if rect is not None and rect.width > 1.5 and rect.height > 1.5:
+                drawings.append(rect)
+        page_rect = page.rect
+        captions = []
+        for block in blocks:
+            first = norm(str(block[4]).splitlines()[0])
+            match = CAPTION_LABEL_RE.match(first)
+            if match and len(first) <= 400:
+                prefix = match.group(1)
+                captions.append({"bbox": [float(block[0]), float(block[1]), float(block[2]), float(block[3])],
+                                 "label": f"{prefix} {match.group(2)}", "context": norm(str(block[4])),
+                                 "kind": "figure" if prefix.lower().startswith(("fig", "图")) else "table"})
+        for caption in captions:
+            if len(assets) >= 24:
+                break
+            cap_top = caption["bbox"][1]
+            cap_bottom = caption["bbox"][3]
+            candidates: list[tuple[str, Any]] = []
+            above = [rect for rect in drawings if rect.y1 <= cap_top + 2 and rect.y0 >= page_rect.y0 + 4]
+            if above:
+                box = fitz.Rect(min(r.x0 for r in above), min(r.y0 for r in above),
+                                max(r.x1 for r in above), max(r.y1 for r in above))
+                # Pull in nearby axis labels / short caption-like text blocks (never long prose).
+                for _ in range(2):
+                    grown = fitz.Rect(box.x0 - 22, box.y0 - 18, box.x1 + 22, box.y1 + 14)
+                    for block in blocks:
+                        if float(block[3]) > cap_top + 1:
+                            continue
+                        if len(norm(str(block[4]))) > 180:
+                            continue
+                        b_rect = fitz.Rect(float(block[0]), float(block[1]), float(block[2]), float(block[3]))
+                        if grown.intersects(b_rect) and b_rect.y0 >= box.y0 - 22 and b_rect.y1 <= cap_top:
+                            box = fitz.Rect(min(box.x0, b_rect.x0), min(box.y0, b_rect.y0),
+                                            max(box.x1, b_rect.x1), max(box.y1, b_rect.y1))
+                if box.height >= 70 and box.width >= 120:
+                    candidates.append(("above", box))
+            below_blocks = sorted([block for block in blocks if float(block[1]) >= cap_bottom - 2],
+                                  key=lambda block: float(block[1]))
+            if below_blocks:
+                first_block = below_blocks[0]
+                btext = norm(str(first_block[4]))
+                if len(btext) <= 900 and not re.search(r"[.!?。！？]$", btext) and not re.match(
+                        r"^(?:table|图|表)\s*\d+\s*(?:reports|shows|列出|报告)", btext, re.I):
+                    candidates.append(("below-block", fitz.Rect(float(first_block[0]), float(first_block[1]),
+                                                                float(first_block[2]), float(first_block[3]))))
+            for where, box in candidates:
+                padded = fitz.Rect(max(page_rect.x0 + 4, box.x0 - 10), max(page_rect.y0 + 4, box.y0 - 8),
+                                   min(page_rect.x1 - 4, box.x1 + 10),
+                                   min(cap_top - 2 if where == "above" else page_rect.y1 - 4, box.y1 + 8))
+                if padded.width < 110 or padded.height < 55:
+                    continue
+                if _ink_ratio(page, padded) < 0.004:
+                    continue
+                pix = page.get_pixmap(clip=padded, matrix=fitz.Matrix(2.0, 2.0), alpha=False)
+                out = work / "assets" / f"{path.stem}_p{page_no:03d}_{len(assets) + 1:04d}.png"
+                out.parent.mkdir(parents=True, exist_ok=True)
+                pix.save(str(out))
+                refs = re.findall(r"\b(?:Fig(?:ure)?\.?|Table)\s*[A-Z]?\d+[A-Za-z]?(?:[-–][A-Za-z]?\d+)?|图\s*\d+[A-Za-z]?|表\s*\d+[A-Za-z]?",
+                                  caption["context"], re.I)
+                assets.append({"asset_id": f"ASSET-{len(assets) + 1:04d}", "path": str(out), "source": str(path),
+                               "locator": f"PDF page {page_no}, {where} region anchored at {caption['label']}",
+                               "page": page_no,
+                               "origin": "caption-anchored page region crop from source PDF (not generated data)",
+                               "caption_context": caption["context"][:800], "caption_context_source": "caption block",
+                               "figure_table_refs": refs or [caption["label"]]})
+                warnings.append(f"Vector/text region cropped as an asset for {caption['label']} on {path.name} p{page_no}; verify axes/legends in asset review.")
+                added += 1
+                break
+    except Exception as exc:
+        warnings.append(f"Region asset extraction failed on page {page_no}: {type(exc).__name__}: {exc}")
+    return added
+
+
 def extract_pdf(path: Path, work: Path, warnings: list[str], assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
     pages: list[dict[str, Any]] = []
     try:
@@ -230,12 +344,17 @@ def extract_pdf(path: Path, work: Path, warnings: list[str], assets: list[dict[s
             warnings.append(f"Encrypted PDF requires a password: {path}")
             return pages
         for i, page in enumerate(doc):
+            page_assets_before = len(assets)
             text = page.get_text("text")
             pages.append({"source": str(path), "locator": f"PDF page {i + 1}", "page": i + 1,
                           "text": text, "kind": "pdf"})
             if not norm(text):
                 warnings.append(f"No text layer on {path.name}, page {i + 1}; OCR was not assumed.")
             if len(assets) < 24:
+                lines = [norm(line) for line in text.splitlines() if norm(line)]
+                caption_lines = [line for line in lines
+                                 if re.match(r"^(?:fig(?:ure)?\.?|table|图|表)\s*[A-Za-z]?\d+", line, re.I)]
+                caption_context = norm(" ".join(caption_lines))[:800] if caption_lines else norm(text)[:800]
                 for j, image in enumerate(page.get_images(full=True)):
                     try:
                         info = doc.extract_image(image[0])
@@ -245,13 +364,17 @@ def extract_pdf(path: Path, work: Path, warnings: list[str], assets: list[dict[s
                         out = work / "assets" / f"{path.stem}_p{i + 1:03d}_img{j + 1}.{ext}"
                         out.parent.mkdir(parents=True, exist_ok=True)
                         out.write_bytes(info["image"])
-                        caption_context = norm(text)[:800]
                         assets.append({"asset_id": f"ASSET-{len(assets) + 1:04d}", "path": str(out), "source": str(path),
                                        "locator": f"PDF page {i + 1}, embedded image {j + 1}",
                                        "page": i + 1, "origin": "embedded source image", "caption_context": caption_context,
+                                       "caption_context_source": "page captions" if caption_lines else "page text head",
                                        "figure_table_refs": re.findall(r"\b(?:Fig(?:ure)?\.?|Table)\s*[A-Z]?\d+[A-Za-z]?(?:[-–][A-Za-z]?\d+)?|图\s*\d+[A-Za-z]?|表\s*\d+[A-Za-z]?", caption_context, re.I)})
                     except Exception as exc:
                         warnings.append(f"Image extraction failed on {path.name} p{i + 1}: {type(exc).__name__}")
+            if len(assets) == page_assets_before:
+                # No embedded raster image on this page: vector figures / text tables need a
+                # caption-anchored page-region crop, otherwise such source figures are invisible.
+                extract_vector_regions(page, text, i + 1, path, work, assets, warnings)
         doc.close()
     except ImportError:
         exe = shutil.which("pdftotext")
@@ -347,13 +470,29 @@ def evidence_units(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         pieces = re.split(r"(?<=[.!?。！？])\s+|\n+", protected)
         for piece in pieces:
             text = norm(piece).replace(".@@", ". ")
-            heading = SECTION_RE.match(text.lstrip("# "))
-            if heading:
-                remainder = text.lstrip("# ")[heading.end():].lstrip(" :：-")
+            stripped = text.lstrip("# ")
+            numbered = re.match(r"^\d+(?:\.\d+)*[.)]?\s+(.+)$", stripped)
+            heading_base = numbered.group(1) if numbered else stripped
+            heading = SECTION_RE.match(heading_base)
+            tail = heading_base[heading.end():] if heading else ""
+            # A text block may put a bare heading line before a sentence ("Results\nResults show ...");
+            # after whitespace normalisation that appears as a repeated word. A one-off sentence
+            # such as "Results show that ..." has no delimiter and no repetition and is kept intact.
+            repeated_heading = bool(heading and re.match(r"^\s*" + re.escape(heading.group(1)) + r"\b", tail, re.I))
+            # A Chinese heading line ("摘要\n本文提出……") is followed by CJK text after the
+            # normalised space; an English sentence such as "Results show that" is not.
+            cjk_heading = bool(heading and re.match(r"^\s+[\u3400-\u4dbf\u4e00-\u9fff]", tail))
+            # "Introduction\nWe ask ..." (heading line + new sentence) normalises to
+            # "Introduction We ask ...": a following sentence starter proves it is a heading.
+            capital_tail = bool(heading and re.match(r"^\s+(?:We|The|This|These|Those|Our|Here|It|They|A|An)\b", tail))
+            strip_heading = bool(heading) and (bool(numbered) or not tail.strip() or repeated_heading or
+                                               cjk_heading or capital_tail or bool(re.match(r"^\s*[:：\-–—.]", tail)))
+            if heading and strip_heading:
+                remainder = heading_base[heading.end():].lstrip(" :：-–—.")
                 if not remainder:
                     continue
                 text = remainder
-            if len(text) < 24:
+            if len(text) < (12 if len(CJK_CHAR.findall(text)) >= 4 else 24):
                 continue
             lowered = text.lower()
             scores = {kind: sum(word in lowered or word in text for word in words) for kind, words in KIND_WORDS.items()}
@@ -363,6 +502,11 @@ def evidence_units(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 scores["result"] += 2
             if section.lower() in {"conclusion", "conclusions", "结论"}:
                 scores["conclusion"] += 2
+            if section.lower().startswith(("limitation", "局限")):
+                # The heading word is stripped from the sentence text, so the section must drive the kind.
+                scores["limitation"] += 2
+            if section.lower() in {"introduction", "background", "引言", "背景"}:
+                scores["background"] += 1
             kind = max(scores, key=scores.get) if max(scores.values()) else "background"
             refs = re.findall(r"\b(?:Fig(?:ure)?\.?|Table)\s*[A-Z]?\d+[A-Za-z]?(?:[-–][A-Za-z]?\d+)?|图\s*\d+[A-Za-z]?|表\s*\d+[A-Za-z]?", text, re.I)
             units.append({"evidence_id": f"E{len(units) + 1:04d}", "source": record["source"],
@@ -372,7 +516,7 @@ def evidence_units(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return units
 
 
-def title_from(records: list[dict[str, Any]], case: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
+def title_from(records: list[dict[str, Any]], case: dict[str, Any], language: str = "zh") -> tuple[str, dict[str, Any] | None]:
     for key in ("paper_title", "title", "research_title"):
         if isinstance(case.get(key), str) and norm(case[key]):
             return norm(case[key]), {"source": "case.json", "locator": key, "text": norm(case[key])}
@@ -381,7 +525,9 @@ def title_from(records: list[dict[str, Any]], case: dict[str, Any]) -> tuple[str
             text = norm(line.lstrip("# "))
             if 8 <= len(text) <= 220 and not SECTION_RE.match(text):
                 return text, {"source": record["source"], "locator": record["locator"], "text": text}
-    return "学术汇报（标题未在材料中明确提供）", None
+    fallback = ("Academic presentation (title not stated explicitly in the supplied material)" if language == "en"
+                else "学术汇报（标题未在材料中明确提供）")
+    return fallback, None
 
 
 def matrix_first(units: list[dict[str, Any]], out: Path) -> dict[str, Any]:
@@ -398,11 +544,51 @@ def matrix_first(units: list[dict[str, Any]], out: Path) -> dict[str, Any]:
     return matrix
 
 
+CONTRACT_KEYS = {"output_contract", "outputcontract"}
+
+
 def deep_constraint(case: dict[str, Any], names: set[str]) -> Any:
+    # Never read typed constraints from inside the output_contract subtree: a contract such as
+    # {"slide_count": "integer"} describes types, it is not a task constraint.
     for trail, value in iter_items(case):
+        if any(str(part).lower() in CONTRACT_KEYS for part in trail):
+            continue
         if trail and trail[-1].lower() in names and not isinstance(value, (dict, list)):
             return value
     return None
+
+
+def _task_slide_bounds(task_text: str) -> dict[str, int | None]:
+    """Parse slide-count wording in task.md: ranges, upper bounds, lower bounds, then exact."""
+    text = task_text or ""
+    unit = r"(?:slides?|pages?|页)"
+    bounds: dict[str, int | None] = {"exact": None, "min": None, "max": None}
+    range_match = re.search(r"(?<![\d.])(\d+)\s*(?:-|–|—|~|～|到|至)\s*(\d+)\s*" + unit + r"(?![\d.])", text, re.I)
+    if range_match:
+        low, high = sorted((int(range_match.group(1)), int(range_match.group(2))))
+        bounds["min"], bounds["max"] = low, high
+        text = text.replace(range_match.group(0), " ")
+    for pattern in (r"(?:最多|至多|不超过|不多于|上限(?:为)?)\s*(\d+)\s*" + unit,
+                    r"(?:maximum(?:\s+of)?|max(?:\s+of)?|at most|no more than|up to)\s*(\d+)\s*" + unit):
+        match = re.search(pattern, text, re.I)
+        if match and bounds["max"] is None:
+            bounds["max"] = int(match.group(1))
+            text = text.replace(match.group(0), " ")
+    for pattern in (r"(?:至少|不少于|不低于|最少|下限(?:为)?)\s*(\d+)\s*" + unit,
+                    r"(?:minimum(?:\s+of)?|min(?:\s+of)?|at least)\s*(\d+)\s*" + unit):
+        match = re.search(pattern, text, re.I)
+        if match and bounds["min"] is None:
+            bounds["min"] = int(match.group(1))
+            text = text.replace(match.group(0), " ")
+    tail_match = re.search(r"(?<![\d.])(\d+)\s*" + unit + r"(?:以内|之内|以下|左右|or fewer|max(?:imum)?)", text, re.I)
+    if tail_match and bounds["max"] is None:
+        bounds["max"] = int(tail_match.group(1))
+        text = text.replace(tail_match.group(0), " ")
+    if bounds["exact"] is None:
+        matches = re.findall(r"(?<![\d.])(\d+)\s*" + unit + r"(?![\d.])", text, re.I)
+        if matches:
+            bounds["exact"] = int(matches[-1])
+    return bounds
 
 
 def constraints(case: dict[str, Any], task_text: str, default_count: int = 8) -> dict[str, Any]:
@@ -410,10 +596,10 @@ def constraints(case: dict[str, Any], task_text: str, default_count: int = 8) ->
     minimum = deep_constraint(case, {"min_slides", "minimum_slides"})
     maximum = deep_constraint(case, {"max_slides", "maximum_slides"})
     source = "case.json typed constraint"
-    if exact is None:
-        matches = re.findall(r"(?<![\d.])(\d+)\s*(?:slides?|pages?|页)(?![\d.])", task_text, re.I)
-        if matches:
-            exact = int(matches[-1])
+    if exact is None and minimum is None and maximum is None:
+        bounds = _task_slide_bounds(task_text)
+        if any(value is not None for value in bounds.values()):
+            exact, minimum, maximum = bounds["exact"], bounds["min"], bounds["max"]
             source = "task.md slide-count expression"
     def integer(value: Any) -> int | None:
         if value is None:
@@ -488,49 +674,423 @@ def roles_for(count: int) -> list[str]:
 
 ROLE_ZH = {"title": "研究题目", "background": "研究背景", "question": "研究问题", "method": "研究方法",
            "result": "关键证据", "limitation": "局限与边界", "conclusion": "结论"}
+ROLE_EN = {"title": "Title", "background": "Background", "question": "Research question", "method": "Methods",
+           "result": "Key evidence", "limitation": "Limitations", "conclusion": "Conclusions"}
+CJK_CHAR = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+
+
+def detect_language(task_text: str, records: list[dict[str, Any]]) -> str:
+    """Pick deck language (zh/en): explicit task wording first, then the source text itself."""
+    task = norm(task_text)
+    if re.search(r"用中文|中文汇报|中文讲稿|中文幻灯|中文\s*PPT|Chinese\s+(?:slides?|presentation|talk)", task, re.I):
+        return "zh"
+    if re.search(r"用英文|英文汇报|英文讲稿|英文\s*PPT|English\s+(?:slides?|presentation|talk)", task, re.I):
+        return "en"
+    body = norm(" ".join(str(record.get("text", "")) for record in records[:80]))[:20000]
+    cjk = len(CJK_CHAR.findall(body))
+    latin = len(re.findall(r"[A-Za-z]", body))
+    if cjk >= 40 and cjk / max(1, cjk + latin) >= 0.15:
+        return "zh"
+    if latin >= 40:
+        return "en"
+    if CJK_CHAR.search(task) or CJK_CHAR.search(body):
+        return "zh"
+    return "en"
+
+
+def claim_title(text: str, language: str = "zh", limit: int = 78) -> str:
+    """Turn an evidence sentence into a concise content title that keeps the claim's own words."""
+    value = re.sub(r"\s*\[excerpt ends\]\s*$", "", norm(text))
+    if not value:
+        return ""
+    # Do not split decimals such as "12.5 %" (no whitespace follows that period).
+    first = re.split(r"(?<=[。！？])\s*|(?<=[.!?])\s+(?=\S)", value)[0].rstrip(" .。;；:")
+    if len(first) <= limit:
+        return first
+    cut = first[: max(12, limit - 1)]
+    if not CJK_CHAR.search(first) and " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:.-—") + "…"
+
+
+TOPIC_LABEL_RE = re.compile(
+    r"^(?:title|background|introduction|related work|research question|question|methods?|methodology|"
+    r"materials and methods|key evidence|results?|discussion|limitations?|conclusions?|"
+    r"研究题目|研究背景|研究问题|研究方法|方法|关键证据|结果|讨论|局限与边界|局限|结论)(?:\s*\d+)?$", re.I)
+ACTION_VERBS_ZH = ("提出", "表明", "显示", "发现", "证明", "验证", "优于", "低于", "高于", "达到", "提升",
+                   "降低", "减少", "增加", "可以", "不能", "无法", "相比", "采用", "利用", "显著", "支持",
+                   "揭示", "说明", "影响")
+ACTION_VERBS_EN = re.compile(
+    r"\b(show|shows|showed|shown|demonstrate|demonstrates|find|finds|found|propose|proposes|use|uses|used|"
+    r"ask|asks|conclude|concludes|keep|keeps|improv\w*|reduc\w*|increas\w*|decreas\w*|outperform\w*|"
+    r"achiev\w*|reach\w*|suggest\w*|indicat\w*|reveal\w*|enabl\w*|require\w*|fail\w*|remain\w*|confirm\w*|"
+    r"compar\w*|exceed\w*|gain\w*|predict\w*|depend\w*|limit\w*|cannot|exercise)\b", re.I)
+NOMINAL_ZH = ("方法", "系统", "框架", "研究", "分析", "综述", "进展", "应用", "技术", "模型", "工作")
+NOMINAL_EN = {"method", "methods", "approach", "framework", "system", "study", "analysis", "survey",
+              "review", "application", "model", "pipeline", "technique", "overview"}
+
+
+def action_title_style(title: str, language: str = "") -> dict[str, Any]:
+    """Classify a slide title as an action/claim title or a bare topic label (heuristic signal)."""
+    raw = norm(str(title or ""))
+    clean = re.sub(r"\s*\(\d+\)\s*$", "", raw).strip()
+    if not clean:
+        return {"style": "topic", "is_action": False, "reasons": ["empty title"]}
+    if TOPIC_LABEL_RE.match(clean):
+        return {"style": "topic", "is_action": False, "reasons": ["section label or generic role name"]}
+    has_digit = bool(re.search(r"\d", clean))
+    if language == "en" or not CJK_CHAR.search(clean):
+        words = [w for w in re.split(r"[^A-Za-z0-9]+", clean) if w]
+        has_verb = bool(ACTION_VERBS_EN.search(clean))
+        nominal = bool(words) and words[-1].lower() in NOMINAL_EN
+        if not has_digit and not has_verb and (len(words) <= 3 or nominal):
+            return {"style": "topic", "is_action": False,
+                    "reasons": ["noun phrase without a claim, value or verb"]}
+    else:
+        has_verb = any(verb in clean for verb in ACTION_VERBS_ZH)
+        nominal = clean.rstrip("。.").endswith(NOMINAL_ZH)
+        if not has_digit and not has_verb and (len(CJK_CHAR.findall(clean)) <= 8 or nominal):
+            return {"style": "topic", "is_action": False,
+                    "reasons": ["short Chinese noun label without a claim, value or verb"]}
+    return {"style": "action", "is_action": True, "reasons": []}
+
+
+NOTE_GUIDE_ZH = {
+    "title": "开场说明研究题目与它为何重要，不提前声称材料中未出现的效果或结论",
+    "background": "交代研究背景与缺口，说明本页证据来自哪里",
+    "question": "把研究问题说清楚，强调它为何尚未解决",
+    "method": "说明方法与实验设置，强调结论的适用条件",
+    "result": "先讲本页这一个主主张，再按图/表说明读数与限定条件",
+    "limitation": "主动说明局限与适用边界，不回避不利结果",
+    "conclusion": "收束全篇，重申证据支持的结论",
+}
+NOTE_GUIDE_EN = {
+    "title": "Introduce the research topic and why it matters, without claiming effects or conclusions absent from the material",
+    "background": "Explain the background and the gap, and where this page's evidence comes from",
+    "question": "State the research question clearly and why it remains open",
+    "method": "Explain the method and setup, and highlight the conditions under which the claim holds",
+    "result": "Give this page's single main claim first, then read any bound figure or table with its limits",
+    "limitation": "State the limitations and scope proactively, including adverse results",
+    "conclusion": "Close by restating the conclusion that the evidence supports",
+}
+NOTE_QUESTION_ZH = {
+    "title": "这项工作的核心问题是什么？",
+    "background": "这一缺口是如何确定的？",
+    "question": "研究问题能否用现有数据回答？",
+    "method": "为什么采用这一设置？",
+    "result": "该结果是否受样本或条件限制？",
+    "limitation": "这些局限会如何影响外推？",
+    "conclusion": "哪些结论超出本材料证据范围？",
+}
+NOTE_QUESTION_EN = {
+    "title": "What is the central research question?",
+    "background": "How was this gap established?",
+    "question": "Can the available data answer this question?",
+    "method": "Why was this setup chosen?",
+    "result": "Is this result limited by sample or conditions?",
+    "limitation": "How do these limitations affect generalisation?",
+    "conclusion": "Which conclusions go beyond the supplied evidence?",
+}
+
+
+def build_slide_notes(role: str, label: str, claim: str, language: str, minutes: Any,
+                      has_asset: bool, is_last: bool, covers_limitation: bool = False) -> str:
+    if language == "en":
+        guide = NOTE_GUIDE_EN.get(role, "Explain this page's evidence and its conditions")
+        question = NOTE_QUESTION_EN.get(role, "Where does this evidence come from?")
+        timing = f"about {minutes:g} min" if isinstance(minutes, (int, float)) else "timing not specified"
+        figure = " Read any bound figure by pointing to axes, legend and caption before stating the claim." if has_asset else ""
+        limit = " Also state the limitations and scope." if covers_limitation else ""
+        closing = (" Close the talk by restating the take-home message supported by the evidence." if is_last
+                   else " Transition: move to the next page along the research storyline.")
+        return (f"This slide ({label}, {timing}): {guide}. Key message: {excerpt(claim, 110)} "
+                f"Keep every number, unit and qualifier as written.{figure}{limit} Likely question: {question}{closing}")
+    guide = NOTE_GUIDE_ZH.get(role, "说明本页证据及其适用条件")
+    question = NOTE_QUESTION_ZH.get(role, "本页证据来自哪里？")
+    timing = f"约 {minutes:g} 分钟" if isinstance(minutes, (int, float)) else "时长未指定"
+    figure = "读图时先指坐标轴与图例，再对照图注与主张。" if has_asset else ""
+    limit = "同时交代局限与适用边界。" if covers_limitation else ""
+    closing = ("收束全篇：回扣主线，不新增材料未支持的结论。" if is_last
+               else "过渡：进入下一页，沿研究主线推进。")
+    return (f"本页（{label}，{timing}）：{guide}。核心信息：{excerpt(claim, 110)} "
+            f"数值、单位和限定条件按原文保留。{figure}{limit}预计提问：{question} {closing}")
+
+
+def notes_quality_check(plan: list[dict[str, Any]], language: str = "zh") -> dict[str, Any]:
+    """Flag notes that copy bullets or omit speaking guidance/transition/question cues."""
+    rows, issues = [], []
+    for slide in plan:
+        notes = norm(slide.get("notes", ""))
+        bullets = " ".join(norm(str(b)) for b in slide.get("bullets", []))
+        claim = norm(slide.get("claim", ""))
+        copies = bool(notes) and (notes == claim or (bullets and notes == bullets))
+        cues = bool(re.search(
+            r"强调|读图|过渡|提问|核心信息|开场|收束|说明|重点|建议|局限|坐标轴|讲解|指出|提醒|回顾|引导|"
+            r"emphasi[sz]e|explain|describe|walk through|point out|stress|mention|remind|highlight|"
+            r"figure|transition|question|key message|open|close|limitations?|axes|legend",
+            notes, re.I))
+        timing = bool(re.search(r"分钟|\bmin\b|minute", notes, re.I))
+        min_len = 30 if CJK_CHAR.search(notes) else 50
+        ok = len(notes) >= min_len and cues and not copies
+        rows.append({"slide": slide.get("slide"), "ok": ok, "has_guidance_cue": cues,
+                     "mentions_timing": timing, "copies_claim_or_bullets": copies, "length": len(notes)})
+        if not ok:
+            issues.append(f"Slide {slide.get('slide')}: speaker notes lack speaking guidance or merely copy the bullets")
+    return {"ok": all(row["ok"] for row in rows) if rows else False, "rows": rows, "issues": issues}
+
+
+def timing_check(plan: list[dict[str, Any]], duration: Any) -> dict[str, Any]:
+    values = [slide.get("time_allocation_minutes") for slide in plan]
+    missing = [slide.get("slide") for slide in plan if isinstance(slide.get("time_allocation_minutes"), bool) or
+               not isinstance(slide.get("time_allocation_minutes"), (int, float))]
+    numeric = [float(v) for v in values if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    total = round(sum(numeric), 3)
+    available = isinstance(duration, (int, float)) and not isinstance(duration, bool)
+    result: dict[str, Any] = {"required_minutes": duration if available else None, "allocated_minutes": total,
+                              "missing_slides": missing, "available": available, "ok": True, "issues": []}
+    if not available:
+        result["issues"].append("Duration was not specified; timing consistency could not be checked.")
+        return result
+    if missing:
+        result["ok"] = False
+        result["issues"].append(f"Slides without time_allocation_minutes: {missing}")
+    if any(value <= 0 for value in numeric):
+        result["ok"] = False
+        result["issues"].append("time_allocation_minutes must be positive")
+    tolerance = max(0.5, float(duration) * 0.1)
+    if abs(total - float(duration)) > tolerance:
+        result["ok"] = False
+        result["issues"].append(f"Allocated {total:g} minutes differs from required {float(duration):g} minutes")
+    return result
+
+
+ROLE_SEQUENCE = {"background": 1, "question": 2, "method": 3, "result": 4, "limitation": 5, "conclusion": 6}
+
+
+def ghost_deck_check(plan: list[dict[str, Any]], units: list[dict[str, Any]], language: str = "") -> dict[str, Any]:
+    """Titles-only storyline check: action titles, narrative role order and limitations coverage.
+
+    Slide 1 (the cover) is excluded by slide number; later slides cannot opt out by
+    labelling themselves with role "title".
+    """
+    numbered = [(slide.get("slide", index), slide) for index, slide in enumerate(plan, 1)]
+    content = [(number, slide) for number, slide in numbered if number != 1]
+    title_styles, issues = [], []
+    for number, slide in content:
+        style = action_title_style(slide.get("title", ""), language)
+        title_styles.append({"slide": number, "title": slide.get("title", ""), **style})
+        if not style["is_action"]:
+            issues.append(f"Slide {number} title is a topic label, not an action title: {slide.get('title')!r}")
+    titles = [norm(str(slide.get("title", ""))).casefold() for _, slide in content
+              if norm(str(slide.get("title", "")))]
+    duplicates = sorted({title for title in titles if titles.count(title) > 1})
+    if duplicates:
+        issues.append("Duplicate slide titles: " + "; ".join(duplicates[:5]))
+    role_numbers = [(number, ROLE_SEQUENCE[slide.get("role")]) for number, slide in content
+                    if slide.get("role") in ROLE_SEQUENCE]
+    order_ok = all(role_numbers[index][1] <= role_numbers[index + 1][1] for index in range(len(role_numbers) - 1))
+    if not order_ok:
+        issues.append("Narrative role order is not background/question -> method -> result -> limitation -> conclusion")
+    limitation_ids = [unit["evidence_id"] for unit in units if unit.get("kind") == "limitation" or
+                      str(unit.get("section", "")).lower().startswith(("limitation", "局限"))]
+    source_has_limitations = bool(limitation_ids)
+    covering = [number for number, slide in numbered if slide.get("role") == "limitation" or
+                set(slide.get("evidence_ids", []) or []) & set(limitation_ids)]
+    covered = bool(covering) if source_has_limitations else None
+    if source_has_limitations and not covered:
+        issues.append("Source contains limitations but no slide covers them; do not drop limitations for page-count pressure")
+    return {
+        "method": "Titles-only (ghost deck) coherence plus per-slide action-title classification; heuristic signal, not semantic proof.",
+        "titles": [slide.get("title", "") for _, slide in content],
+        "title_styles": title_styles,
+        "all_action_titles": all(style["is_action"] for style in title_styles) if title_styles else True,
+        "unique_titles": not duplicates,
+        "role_order_ok": order_ok,
+        "limitations_coverage": {"source_has_limitations": source_has_limitations,
+                                 "limitation_evidence_ids": limitation_ids,
+                                 "covered": covered, "slides": covering},
+        "coherent": not issues,
+        "issues": issues,
+    }
+
+
+def result_focus_check(plan: list[dict[str, Any]], units: list[dict[str, Any]]) -> dict[str, Any]:
+    """Each results slide should carry one main claim (one non-figure evidence unit) unless justified."""
+    by_id = {unit["evidence_id"]: unit for unit in units}
+    rows, issues = [], []
+    for slide in plan:
+        if slide.get("role") != "result":
+            continue
+        ids = list(slide.get("evidence_ids", []) or [])
+        non_figure = [eid for eid in ids if not (by_id.get(eid, {}).get("figure_table_refs"))]
+        justified = bool(norm(str(slide.get("multi_claim_justification", ""))))
+        count = len(non_figure)
+        ok = bool(ids) and (count <= 1 or justified)
+        rows.append({"slide": slide.get("slide"), "non_figure_evidence_count": count, "ok": ok})
+        if not ids:
+            issues.append(f"Slide {slide.get('slide')}: result slide has no evidence_ids")
+        elif count > 1 and not justified:
+            issues.append(f"Slide {slide.get('slide')}: result slide bundles {count} supporting evidence units; "
+                          "keep one key claim per results slide or justify in multi_claim_justification")
+    return {"ok": all(row["ok"] for row in rows) if rows else True, "rows": rows, "issues": issues}
+
+
+def narrative_checks(plan: list[dict[str, Any]], units: list[dict[str, Any]], cons: dict[str, Any],
+                     language: str = "zh") -> dict[str, Any]:
+    ghost = ghost_deck_check(plan, units, language)
+    timing = timing_check(plan, cons.get("duration_minutes"))
+    focus = result_focus_check(plan, units)
+    notes = notes_quality_check(plan, language)
+    issues = ghost["issues"] + [issue for issue in timing["issues"] if timing["available"]] + focus["issues"] + notes["issues"]
+    return {"applicable": True, "ghost_deck": ghost, "limitations_coverage": ghost["limitations_coverage"],
+            "timing": timing, "result_focus": focus, "notes_quality": notes,
+            "ok": ghost["coherent"] and timing["ok"] and focus["ok"] and notes["ok"],
+            "issues": issues}
+
+
+def native_objects_summary(pptx: Path) -> dict[str, Any]:
+    """Summarise native editable objects so flat-image decks cannot silently pass as editable."""
+    from pptx import Presentation
+    from pptx.enum.shapes import MSO_SHAPE_TYPE
+    prs = Presentation(str(pptx))
+    width, height = prs.slide_width, prs.slide_height
+    slides = []
+    for index, slide in enumerate(prs.slides, 1):
+        text_shapes = sum(1 for shape in slide.shapes
+                          if getattr(shape, "has_text_frame", False) and norm(shape.text))
+        pictures = sum(1 for shape in slide.shapes if shape.shape_type == MSO_SHAPE_TYPE.PICTURE)
+        tables = sum(1 for shape in slide.shapes if getattr(shape, "has_table", False))
+        charts = sum(1 for shape in slide.shapes if getattr(shape, "has_chart", False))
+        full_image = any(shape.shape_type == MSO_SHAPE_TYPE.PICTURE and shape.width and shape.height and
+                         shape.width >= width * 0.8 and shape.height >= height * 0.8 for shape in slide.shapes)
+        slides.append({"slide": index, "text_shapes": text_shapes, "pictures": pictures, "tables": tables,
+                       "charts": charts, "full_slide_raster": bool(full_image),
+                       "has_text_title": slide.shapes.title is not None and bool(norm(slide.shapes.title.text))})
+    return {"slides": slides,
+            "text_shape_total": sum(s["text_shapes"] for s in slides),
+            "picture_total": sum(s["pictures"] for s in slides),
+            "table_total": sum(s["tables"] for s in slides),
+            "chart_total": sum(s["charts"] for s in slides),
+            "flat_image_slides": [s["slide"] for s in slides if s["full_slide_raster"] and s["text_shapes"] == 0],
+            "slides_without_text": [s["slide"] for s in slides if s["text_shapes"] == 0],
+            "policy": "Text stays in editable text frames; only explicitly bound source figures are pictures; "
+                      "template-native tables/charts remain native objects."}
 
 
 def make_plan(units: list[dict[str, Any]], count: int, title: str, title_source: dict[str, Any] | None,
-              assets: list[dict[str, Any]], duration: Any) -> list[dict[str, Any]]:
+              assets: list[dict[str, Any]], duration: Any, language: str = "zh") -> list[dict[str, Any]]:
+    labels = ROLE_EN if language == "en" else ROLE_ZH
+    roles = roles_for(count)
     used: set[str] = set()
+    used_assets: set[str] = set()
+    used_titles: set[str] = {norm(title).casefold()} if title else set()
     plan: list[dict[str, Any]] = []
     result_index = 0
     per_slide_time = round(float(duration) / count, 3) if isinstance(duration, (int, float)) else None
-    for i, role in enumerate(roles_for(count), 1):
+    for i, role in enumerate(roles, 1):
+        label = labels.get(role, role)
         if role == "title":
+            opening = ("Introduce the research topic and the question; do not claim effects or conclusions that are absent from the material."
+                       if language == "en" else "开场说明研究题目；不要提前声称材料中未出现的效果或结论。")
             plan.append({"slide": 1, "role": role, "title": title, "claim": title, "evidence_ids": [],
                          "title_source": title_source, "bullets": [], "figure_required": False,
                          "time_allocation_minutes": per_slide_time,
-                         "notes": "开场说明研究题目；不要提前声称材料中未出现的效果或结论。"})
+                         "notes": build_slide_notes("title", label, title, language, per_slide_time, False, False)})
             continue
         candidates = [u for u in units if u["kind"] == role and u["evidence_id"] not in used]
         if not candidates and role == "background":
             candidates = [u for u in units if u["kind"] == "question" and u["evidence_id"] not in used]
+        if not candidates and role == "question":
+            candidates = [u for u in units if u["kind"] == "background" and u["evidence_id"] not in used and
+                          norm(u["text"]).casefold() != norm(title).casefold()]
         if not candidates:
-            candidates = [u for u in units if u["evidence_id"] not in used]
+            unused = [u for u in units if u["evidence_id"] not in used]
+            preferred = [u for u in unused if norm(u["text"]).casefold() != norm(title).casefold() and
+                         action_title_style(claim_title(u["text"], language), language)["is_action"]]
+            candidates = preferred or [u for u in unused if norm(u["text"]).casefold() != norm(title).casefold()] or unused
+        non_title = [u for u in candidates if norm(u["text"]).casefold() != norm(title).casefold()]
+        if non_title:
+            candidates = non_title
         selected = candidates[:1]
+
+        def unique_asset_id(unit: dict[str, Any]):
+            unit_refs = unit.get("figure_table_refs") or []
+            if not unit_refs:
+                return None
+            page_u = unit.get("page")
+            if page_u is None:
+                page_match = re.search(r"PDF page (\d+)", unit.get("locator", ""))
+                page_u = int(page_match.group(1)) if page_match else None
+            hits = [asset for asset in assets
+                    if any(ref_key(ref) == ref_key(candidate_ref) for ref in unit_refs
+                           for candidate_ref in asset.get("figure_table_refs", []))
+                    and (page_u is None or asset.get("page") == page_u)]
+            return hits[0]["asset_id"] if len(hits) == 1 else None
+
+        if role in {"result", "method"} and selected:
+            # Prefer pages that actually carry source figures: append the first unused
+            # figure/table-bearing evidence unit so a uniquely matched asset can be bound.
+            chosen_ids = {u["evidence_id"] for u in selected}
+            figure_units = [u for u in units if u["evidence_id"] not in used and
+                            u["evidence_id"] not in chosen_ids and unique_asset_id(u)
+                            and unique_asset_id(u) not in used_assets]
+            # Prefer real caption sentences over raw table-row text when both are available.
+            figure_units.sort(key=lambda u: (0 if CAPTION_LABEL_RE.match(norm(u["text"])) else 1, u["evidence_id"]))
+            if figure_units:
+                selected = selected + [figure_units[0]]
+        if role == "conclusion" and "limitation" not in roles:
+            # Do not drop limitations just to satisfy a tight slide count: attach one
+            # limitation unit to the closing slide when there is no dedicated limitation page.
+            chosen_ids = {u["evidence_id"] for u in selected}
+            leftovers = [u for u in units if u["kind"] == "limitation" and u["evidence_id"] not in used
+                         and u["evidence_id"] not in chosen_ids]
+            if leftovers:
+                selected = selected + [leftovers[0]]
         for u in selected:
             used.add(u["evidence_id"])
         result_index += role == "result"
         suffix = f" {result_index}" if role == "result" else ""
         section = selected[0]["section"] if selected else "材料未提供直接证据"
-        claim = selected[0]["text"] if selected else "材料中未识别到可直接支持本页主张的陈述"
+        if selected:
+            claim = selected[0]["text"]
+            slide_title = claim_title(claim, language)
+        else:
+            claim = ("No directly supporting statement was found in the supplied materials for this page."
+                     if language == "en" else "材料中未识别到可直接支持本页主张的陈述")
+            slide_title = ""
+        if not slide_title:
+            slide_title = labels.get(role, labels["result"]) + suffix
+        base_title = slide_title
+        sequence = 2
+        while slide_title.casefold() in used_titles:
+            slide_title = claim_title(base_title, language, limit=68) + f" ({sequence})"
+            sequence += 1
+        used_titles.add(slide_title.casefold())
+        primary_id = selected[0]["evidence_id"] if selected else None
         refs = [ref for unit in selected for ref in unit.get("figure_table_refs", [])]
         pages = {unit.get("page") for unit in selected if unit.get("page") is not None}
         pages |= {int(match.group(1)) for unit in selected
                   for match in [re.search(r"PDF page (\d+)", unit["locator"])] if match}
         matching_assets = [asset for asset in assets if refs and
-                           any(norm(ref).lower() == norm(candidate).lower()
+                           any(ref_key(ref) == ref_key(candidate)
                                for ref in refs for candidate in asset.get("figure_table_refs", []))
                            and (not pages or asset.get("page") in pages)]
         asset_id = matching_assets[0]["asset_id"] if len(matching_assets) == 1 else None
-        plan.append({"slide": i, "role": role, "title": ROLE_ZH[role] + suffix,
-                     "claim": claim, "evidence_ids": [u["evidence_id"] for u in selected],
-                     "section": section, "bullets": [excerpt(u["text"]) for u in selected],
+        if asset_id in used_assets:
+            asset_id = None
+        if asset_id:
+            used_assets.add(asset_id)
+        covers_limitation = any(u.get("kind") == "limitation" for u in selected)
+        notes = build_slide_notes(role, label, claim, language, per_slide_time, bool(asset_id),
+                                  i == count, covers_limitation)
+        plan.append({"slide": i, "role": role, "title": slide_title,
+                     "claim": claim, "primary_evidence_id": primary_id,
+                     "evidence_ids": [u["evidence_id"] for u in selected],
+                     "section": section, "bullets": [excerpt(u["text"], 200) for u in selected],
                      "figure_table_refs": refs, "figure_required": bool(refs and role in {"result", "method"}),
                      "asset_id": asset_id, "time_allocation_minutes": per_slide_time,
                      "asset_binding_uncertainty": None if asset_id or not refs else "No unique caption/page-bound source asset; no figure will be substituted automatically.",
-                     "notes": f"先交代本页在汇报中的作用（{ROLE_ZH[role]}），再解释证据的适用条件。过渡：下一页继续沿研究主线推进；具体定位见证据映射。"})
+                     "notes": notes})
     return plan
 
 
@@ -552,8 +1112,11 @@ def load_plan(path: Path, units: list[dict[str, Any]], count: int) -> tuple[list
         slide.setdefault("title", f"Slide {i}")
         slide.setdefault("claim", slide.get("title", ""))
         slide.setdefault("bullets", [])
+        slide.setdefault("evidence_ids", [])
         slide.setdefault("notes", "解释本页证据条件并说明与下一页的过渡。")
         slide.setdefault("figure_required", False)
+        if not slide.get("primary_evidence_id") and slide.get("evidence_ids"):
+            slide["primary_evidence_id"] = slide["evidence_ids"][0]
         slide["source_review"] = copy.deepcopy(review)
         unknown = set(slide.get("evidence_ids", [])) - ids
         if unknown:
@@ -564,16 +1127,26 @@ def load_plan(path: Path, units: list[dict[str, Any]], count: int) -> tuple[list
 
 
 def save_plan(out: Path, plan: list[dict[str, Any]], review: dict[str, Any] | None = None,
-              units: list[dict[str, Any]] | None = None) -> None:
+              units: list[dict[str, Any]] | None = None, narrative: dict[str, Any] | None = None) -> None:
     stored_plan = [{key: value for key, value in slide.items() if key != "source_review"} for slide in plan]
-    dump(out / "evidence/page_plan.json", {"stage": "page order after evidence matrix",
+    payload: dict[str, Any] = {"stage": "page order after evidence matrix",
          "scientific_review": review or {"status": "heuristic_unreviewed", "reviewed_by": None},
          "review_context": {"slides_sha256": value_sha256(stored_plan), "evidence_sha256": value_sha256(units or [])},
-         "slides": stored_plan})
+         "slides": stored_plan}
+    if narrative and narrative.get("applicable"):
+        payload["ghost_deck"] = narrative.get("ghost_deck")
+        payload["limitations_coverage"] = narrative.get("limitations_coverage")
+        payload["timing"] = narrative.get("timing")
+        payload["result_focus"] = narrative.get("result_focus")
+        payload["notes_quality"] = narrative.get("notes_quality")
+        payload["narrative_issues"] = narrative.get("issues", [])
+    dump(out / "evidence/page_plan.json", payload)
     lines = ["# Page plan", ""]
     for slide in plan:
+        style = action_title_style(slide.get("title", ""))
         lines += [f"## {slide['slide']}. {slide['title']}", f"Claim: {slide['claim']}",
-                  f"Evidence: {', '.join(slide.get('evidence_ids', [])) or 'title/none available'}", ""]
+                  f"Evidence: {', '.join(slide.get('evidence_ids', [])) or 'title/none available'}",
+                  f"Title style: {style['style']}", ""]
     (out / "evidence/page_plan.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -669,7 +1242,7 @@ def add_footer(slide: Any, prs: Any, text: str) -> None:
 
 
 def fill_slide(slide: Any, prs: Any, item: dict[str, Any], unit_by_id: dict[str, dict[str, Any]],
-               assets: list[dict[str, Any]], audience: str, duration: Any) -> list[dict[str, Any]]:
+               assets: list[dict[str, Any]], audience: str, duration: Any, language: str = "zh") -> list[dict[str, Any]]:
     from pptx.util import Inches, Pt
     title_shape = slide.shapes.title
     if title_shape is None:
@@ -687,11 +1260,13 @@ def fill_slide(slide: Any, prs: Any, item: dict[str, Any], unit_by_id: dict[str,
                  any(x in str(p.placeholder_format.type) for x in ("BODY", "OBJECT", "SUBTITLE"))), None)
     bullets = list(item.get("bullets", []))
     if item.get("role") == "title" and not bullets:
-        bullets = [f"受众：{audience}", f"时长（分钟）：{duration}"]
+        bullets = ([f"Audience: {audience}", f"Duration (minutes): {duration}"] if language == "en"
+                   else [f"受众：{audience}", f"时长（分钟）：{duration}"])
     if body is not None:
         body.text_frame.clear()
         body.text_frame.word_wrap = True
-        for j, bullet in enumerate(bullets or ["材料未提供可直接摘录的内容"]):
+        empty_bullet = "No extractable source text is available for this page." if language == "en" else "材料未提供可直接摘录的内容"
+        for j, bullet in enumerate(bullets or [empty_bullet]):
             p = body.text_frame.paragraphs[0] if j == 0 else body.text_frame.add_paragraph()
             p.text = bullet
     elif bullets:
@@ -739,9 +1314,13 @@ def fill_slide(slide: Any, prs: Any, item: dict[str, Any], unit_by_id: dict[str,
         ts = item["title_source"]
         refs.append(f"{Path(ts['source']).name}: {ts['locator']}")
     if refs:
-        add_footer(slide, prs, "来源 | " + "; ".join(refs))
+        add_footer(slide, prs, ("Source | " if language == "en" else "来源 | ") + "; ".join(refs))
     notes = item.get("notes", "")
-    set_notes(slide, notes + "\n\n证据定位：\n" + ("\n".join(refs) if refs else "本页无可用直接证据；请查看 uncertainties。"))
+    if language == "en":
+        locator_label, empty_refs = "Evidence locator:", "No direct evidence is available for this page; see uncertainties."
+    else:
+        locator_label, empty_refs = "证据定位：", "本页无可用直接证据；请查看 uncertainties。"
+    set_notes(slide, notes + "\n\n" + locator_label + "\n" + ("\n".join(refs) if refs else empty_refs))
     return used_assets
 
 
@@ -758,7 +1337,8 @@ def generate_deck(template: Path | None, out: Path, work: Path, plan: list[dict[
     for item in plan:
         slide = prs.slides.add_slide(choose_layout(prs, item.get("role", "content")))
         slide_assets = [{"slide": item["slide"], **x} for x in fill_slide(
-            slide, prs, item, {u["evidence_id"]: u for u in units}, assets, cons["audience"], cons["duration_minutes"])]
+            slide, prs, item, {u["evidence_id"]: u for u in units}, assets, cons["audience"],
+            cons["duration_minutes"], cons.get("language", "zh"))]
         used_assets += slide_assets
         for asset in slide_assets:
             if asset.get("status") != "inserted":
@@ -1185,9 +1765,39 @@ def evidence_mapping(out: Path, plan: list[dict[str, Any]], units: list[dict[str
         page_uncertainty = None if sources else "No direct source evidence was available for this page."
         if any(x["review_required"] for x in bullet_checks) or claim_check["review_required"] or title_check["review_required"]:
             page_uncertainty = "One or more claims/bullets are paraphrases or user edits without a passed scientific source review."
+        content_text = " ".join([claim_text] + [norm(str(b)) for b in slide.get("bullets", [])])
+        has_result_marker = bool(re.search(
+            r"\d|%|高于|低于|优于|提升|降低|增加|减少|显著|"
+            r"\b(?:higher|lower|better|worse|outperform\w*|improv\w*|increas\w*|decreas\w*|significant\w*|reduc\w*)\b",
+            content_text, re.I))
+        binding_issue = None
+        unsupported_numbers: list[str] = []
+        if not edit_report and not adaptation and slide.get("slide") != 1 and has_result_marker:
+            if not slide.get("evidence_ids"):
+                binding_issue = ("Numeric/result content has no evidence_ids; every claim with numbers or "
+                                 "comparisons must bind to extracted evidence")
+            corpus_compact = re.sub(r"\s+", "", source_corpus).lower()
+            for token in re.findall(r"\d+(?:\.\d+)?\s*%?", content_text):
+                compact = re.sub(r"\s+", "", token).lower()
+                if compact not in corpus_compact:
+                    unsupported_numbers.append(token.strip())
+        if unsupported_numbers:
+            unsupported_numbers = sorted(set(unsupported_numbers))
+            binding_issue = ("Numbers in claims/bullets were not found in the linked source text: "
+                             + ", ".join(unsupported_numbers))
+        if binding_issue:
+            page_uncertainty = binding_issue
+        title_style = action_title_style(slide.get("title", ""))
         mapping.append({"slide": i, "title": slide["title"], "claim": slide.get("claim", ""),
                         "sources": sources, "source_coverage": bool(sources), "bullet_checks": bullet_checks,
-                        "claim_check": claim_check, "title_check": title_check, "scientific_review": source_review,
+                        "claim_check": claim_check, "title_check": title_check,
+                        "title_style": title_style,
+                        "primary_evidence_id": slide.get("primary_evidence_id") or ((slide.get("evidence_ids") or [None])[0]),
+                        "numeric_claim_linked": bool(has_result_marker and slide.get("evidence_ids")),
+                        "evidence_binding_issue": binding_issue,
+                        "unsupported_numbers": unsupported_numbers,
+                        "analysis": slide.get("analysis"),
+                        "scientific_review": source_review,
                         "notes_file": "notes/speaker_notes.md", "preview": f"previews/slide-{i:03d}.png",
                         "uncertainty": page_uncertainty})
     dump(out / "evidence/page_evidence.json", mapping)
@@ -1238,51 +1848,34 @@ def boundary_checks(pptx: Path) -> list[dict[str, Any]]:
     return checks
 
 
-def render(pptx: Path, out: Path, work: Path, warnings: list[str], no_render: bool = False) -> dict[str, Any]:
-    report: dict[str, Any] = {"pptx": str(pptx), "pptx_sha256": sha256(pptx), "started_at": now(),
-                              "renderer": None, "status": "not run", "fresh_render_directory": True}
-    if no_render:
-        report["status"] = "skipped by explicit --no-render"
-        warnings.append("Rendering was explicitly skipped; PDF/PNG inspection is unavailable.")
-        dump(out / "evidence/render_report.json", report)
-        return report
-    exe = shutil.which("libreoffice") or shutil.which("soffice")
-    if not exe:
-        report["status"] = "unavailable"
-        report["error"] = "LibreOffice/soffice not found; no surrogate preview was fabricated."
-        warnings.append(report["error"])
-        dump(out / "evidence/render_report.json", report)
-        return report
-    render_dir = Path(tempfile.mkdtemp(prefix="lo-render-", dir=work))
-    profile = Path(tempfile.mkdtemp(prefix="lo-profile-", dir=work))
-    report["render_directory"] = str(render_dir)
-    cmd = [exe, f"-env:UserInstallation={profile.resolve().as_uri()}", "--headless", "--convert-to", "pdf",
-           "--outdir", str(render_dir), str(pptx)]
+def find_office() -> str | None:
+    """Locate LibreOffice: PATH first, then SOFFICE_PATH and common installation paths."""
+    for name in ("libreoffice", "soffice"):
+        found = shutil.which(name)
+        if found:
+            return found
+    candidates = [os.environ.get("SOFFICE_PATH"), "/usr/bin/soffice", "/usr/local/bin/soffice",
+                  "/opt/libreoffice/program/soffice", "/usr/lib/libreoffice/program/soffice",
+                  "/Applications/LibreOffice.app/Contents/MacOS/soffice",
+                  r"C:\Program Files\LibreOffice\program\soffice.exe",
+                  r"C:\Program Files (x86)\LibreOffice\program\soffice.exe"]
+    for candidate in candidates:
+        if candidate and Path(candidate).exists():
+            return str(candidate)
+    return None
+
+
+def _render_pages_with_fitz(pdf: Path, out: Path, report: dict[str, Any]) -> None:
+    import fitz
+    produced_doc = fitz.open(str(pdf))
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
-        report.update({"renderer": command_version(exe), "command": cmd, "returncode": proc.returncode,
-                       "stdout": proc.stdout[-3000:], "stderr": proc.stderr[-3000:]})
-        produced = render_dir / (pptx.stem + ".pdf")
-        if proc.returncode or not produced.is_file():
-            raise RuntimeError("LibreOffice did not produce a fresh expected PDF in the new render directory")
-        import fitz
-        produced_doc = fitz.open(produced)
         if len(produced_doc) == 0:
             raise RuntimeError("Fresh PDF contains no pages")
-        pdf = out / "previews/presentation.pdf"
-        pdf.parent.mkdir(parents=True, exist_ok=True)
-        for stale in (out / "previews").glob("slide-*.png"):
-            stale.unlink()
-        atomic_copy(produced, pdf)
-        report["pdf"] = str(pdf)
-        report["pdf_sha256"] = sha256(pdf)
-        report["pngs"] = []
-        report["png_sha256"] = {}
         report["pdf_page_count"] = len(produced_doc)
-        report["rendered_pages"] = []
+        report["pdf_render_backend"] = "pymupdf"
         for i, page in enumerate(produced_doc, 1):
             png = out / "previews" / f"slide-{i:03d}.png"
-            page.get_pixmap(matrix=fitz.Matrix(1.4, 1.4), alpha=False).save(png)
+            page.get_pixmap(matrix=fitz.Matrix(1.4, 1.4), alpha=False).save(str(png))
             report["pngs"].append(str(png))
             report["png_sha256"][png.name] = sha256(png)
             blocks = page.get_text("blocks")
@@ -1293,7 +1886,102 @@ def render(pptx: Path, out: Path, work: Path, warnings: list[str], no_render: bo
                                              "pdf_text_blocks": len(blocks), "out_of_page_text_blocks": outside,
                                              "pdf_fonts": fonts, "png": str(png), "png_sha256": sha256(png),
                                              "text_excerpt": norm(page.get_text())[:300]})
+    finally:
         produced_doc.close()
+
+
+def _render_pages_with_poppler(pdf: Path, out: Path, report: dict[str, Any]) -> None:
+    """Fallback PNG renderer for containers without PyMuPDF but with poppler-utils."""
+    exe = shutil.which("pdftoppm")
+    if not exe:
+        raise RuntimeError("PyMuPDF is unavailable and pdftoppm was not found; PDF/PNG previews cannot be produced")
+    previews = out / "previews"
+    for old in previews.glob("pp-*.png"):
+        old.unlink()
+    prefix = previews / "pp"
+    proc = subprocess.run([exe, "-png", "-r", "110", str(pdf), str(prefix)], capture_output=True, text=True,
+                          timeout=180, check=False)
+    produced = list(previews.glob("pp-*.png"))
+
+    def _page_no(path: Path) -> int:
+        match = re.search(r"-(\d+)\.png$", path.name)
+        return int(match.group(1)) if match else 0
+
+    produced.sort(key=_page_no)
+    if proc.returncode or not produced:
+        raise RuntimeError(f"pdftoppm failed: {proc.stderr[-400:]}")
+    texts: list[str] = []
+    text_exe = shutil.which("pdftotext")
+    if text_exe:
+        tx = subprocess.run([text_exe, "-layout", str(pdf), "-"], capture_output=True, text=True, timeout=120, check=False)
+        if tx.returncode == 0:
+            raw = tx.stdout.split("\f")
+            if raw and not raw[-1].strip():
+                raw = raw[:-1]
+            texts = raw
+    report["pdf_page_count"] = len(produced)
+    report["pdf_render_backend"] = "pdftoppm"
+    for i, src in enumerate(produced, 1):
+        png = previews / f"slide-{i:03d}.png"
+        os.replace(src, png)
+        report["pngs"].append(str(png))
+        report["png_sha256"][png.name] = sha256(png)
+        report["rendered_pages"].append({"slide": i, "pdf_page_size": None, "pdf_text_blocks": None,
+                                         "out_of_page_text_blocks": [], "pdf_fonts": [],
+                                         "png": str(png), "png_sha256": sha256(png),
+                                         "text_excerpt": norm(texts[i - 1])[:300] if i - 1 < len(texts) else ""})
+
+
+def render(pptx: Path, out: Path, work: Path, warnings: list[str], no_render: bool = False) -> dict[str, Any]:
+    report: dict[str, Any] = {"pptx": str(pptx), "pptx_sha256": sha256(pptx), "started_at": now(),
+                              "renderer": None, "status": "not run", "fresh_render_directory": True,
+                              "text_bounds_checked": False}
+    if no_render:
+        report["status"] = "skipped by explicit --no-render"
+        warnings.append("Rendering was explicitly skipped; PDF/PNG inspection is unavailable.")
+        dump(out / "evidence/render_report.json", report)
+        return report
+    exe = find_office()
+    if not exe:
+        report["status"] = "unavailable"
+        report["error"] = "LibreOffice/soffice not found on PATH or common paths; no surrogate preview was fabricated."
+        warnings.append(report["error"])
+        dump(out / "evidence/render_report.json", report)
+        return report
+    render_dir = Path(tempfile.mkdtemp(prefix="lo-render-", dir=work))
+    profile = Path(tempfile.mkdtemp(prefix="lo-profile-", dir=work))
+    report["render_directory"] = str(render_dir)
+    cmd = [exe, f"-env:UserInstallation={profile.resolve().as_uri()}", "--headless", "--norestore",
+           "--convert-to", "pdf", "--outdir", str(render_dir), str(pptx)]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180, check=False)
+        report.update({"renderer": command_version(exe), "command": cmd, "returncode": proc.returncode,
+                       "stdout": proc.stdout[-3000:], "stderr": proc.stderr[-3000:]})
+        produced = render_dir / (pptx.stem + ".pdf")
+        if proc.returncode or not produced.is_file():
+            raise RuntimeError("LibreOffice did not produce a fresh expected PDF in the new render directory")
+        pdf = out / "previews/presentation.pdf"
+        pdf.parent.mkdir(parents=True, exist_ok=True)
+        for stale in (out / "previews").glob("slide-*.png"):
+            stale.unlink()
+        atomic_copy(produced, pdf)
+        report["pdf"] = str(pdf)
+        report["pdf_sha256"] = sha256(pdf)
+        report["pngs"] = []
+        report["png_sha256"] = {}
+        report["rendered_pages"] = []
+        try:
+            _render_pages_with_fitz(pdf, out, report)
+            report["text_bounds_checked"] = True
+        except Exception as fitz_exc:
+            if not shutil.which("pdftoppm"):
+                raise
+            # Keep an honest note on why the primary renderer was skipped, then use poppler.
+            report["fitz_error"] = f"{type(fitz_exc).__name__}: {fitz_exc}"
+            report["pngs"] = []
+            report["png_sha256"] = {}
+            report["rendered_pages"] = []
+            _render_pages_with_poppler(pdf, out, report)
         report["status"] = "rendered"
     except Exception as exc:
         report["status"] = "failed"
@@ -1326,12 +2014,16 @@ def contract_names(contract: Any) -> list[str]:
 
 CONTRACT_ALIASES = {
     "editable_pptx": "presentation", "pptx": "presentation", "deck": "presentation",
+    "presentation_pptx": "presentation", "editable_file": "presentation",
     "evidence_map": "evidence", "page_evidence": "evidence", "page_level_gold": "evidence",
-    "change_record": "changes", "changes": "changes", "slide_diff": "slide_diff",
+    "change_record": "changes", "changes": "changes", "slide_diff": "slide_diff", "diff": "slide_diff",
     "version_record": "versions", "version_manifest": "versions",
     "render_record": "render", "render_report": "render", "pdf": "pdf", "previews": "previews",
+    "render_previews": "previews", "pngs": "previews", "png": "previews",
     "speaker_notes": "notes", "notes": "notes", "template_audit": "template_audit",
     "template_adaptation": "template_adaptation", "boundary_checks": "boundary_checks",
+    "environment": "environment", "env": "environment", "constraints": "constraints",
+    "evidence_matrix": "evidence_matrix", "page_plan": "page_plan", "validation": "validation",
 }
 
 
@@ -1408,6 +2100,7 @@ def make_result(case: dict[str, Any], out: Path, status: str, warnings: list[str
             "render_record": artifacts.get("render"), "version_record": artifacts.get("versions"),
             "sources": artifacts.get("sources", []), "outputs": artifacts,
             "created_at": now(), "skill_mode": MODE}
+    base["evidence_mapping_file"] = artifacts.get("evidence")
     if extra:
         base.update(extra)
     result = dict(base)
@@ -1415,10 +2108,17 @@ def make_result(case: dict[str, Any], out: Path, status: str, warnings: list[str
     contract = find_contract(case)
     invalid: dict[str, str] = {}
     for name in contract_names(contract):
+        spec = contract_spec(contract, name)
+        kind = (spec.lower() if isinstance(spec, str)
+                else str(spec.get("type", "")).lower() if isinstance(spec, dict) else "")
+        if name == "evidence_mapping" and kind in {"array", "list"} and not isinstance(result.get("evidence_mapping"), list):
+            # The contract asks for the page-level mapping as a list: serve the inline rows while
+            # keeping the path under evidence_mapping_file and the full file under evidence/page_evidence.json.
+            result["evidence_mapping"] = base.get("slides", [])
         value = contract_value(name, base, artifacts)
         if name not in result:
             result[name] = value
-        problem = contract_problem(result[name], contract_spec(contract, name), out)
+        problem = contract_problem(result[name], spec, out)
         if problem:
             unmapped.append(name)
             invalid[name] = problem
@@ -1432,6 +2132,11 @@ def make_result(case: dict[str, Any], out: Path, status: str, warnings: list[str
         if isinstance(result.get("validation"), dict):
             result["validation"]["technical_completion_ready"] = False
             dump(out / "evidence/validation.json", result["validation"])
+    if isinstance(result.get("delivery_summary"), dict):
+        # Keep the human-readable summary in lockstep with the authoritative status,
+        # including contract downgrades and the pre-confirmation partial state.
+        result["delivery_summary"]["status"] = result["status"]
+        result["delivery_summary"]["unresolved"] = list(result.get("uncertainties", []))
     dump(out / "result.json", result)
     return result
 
@@ -1478,18 +2183,31 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         from pptx import Presentation
         default_count = len(Presentation(str(start)).slides)
     cons = constraints(case, task_text, default_count)
+    cons["language"] = detect_language(task_text, records)
     dump(out / "evidence/constraints.json", cons)
+    assumptions: list[str] = ["Runs autonomously without interactive confirmation; any unconfirmed gate keeps status partial."]
+    if not template:
+        assumptions.append("No template supplied; python-pptx default master and layouts used.")
+    if cons["count_type"] == "default":
+        assumptions.append(f"Slide count was not explicitly constrained; documented default {cons['slide_count']} used.")
+    if not isinstance(cons["duration_minutes"], (int, float)):
+        assumptions.append("Duration was not specified; per-slide time allocation could not be checked.")
+    if cons["audience"] in {"未指定", ""}:
+        assumptions.append("Audience was not specified; generic academic-audience wording used.")
     dump(out / "evidence/sources.json", {"files": files, "template": str(template) if template else None,
                                          "starting_deck": str(start) if start else None,
                                          "source_records": [{"source": r["source"], "locator": r["locator"]} for r in records],
                                          "assets": assets})
     units = evidence_units(records)
+    if not any(unit["kind"] == "limitation" for unit in units):
+        assumptions.append("No explicit limitation statement was detected in the extracted sources.")
     matrix_first(units, out)
-    title, title_source = title_from(records, case)
+    title, title_source = title_from(records, case, cons["language"])
     adaptation = None
     edit_report = None
     changes: dict[str, Any] = {"changes": []}
     plan_review: dict[str, Any] = {"status": "not_applicable", "reviewed_by": None}
+    narrative: dict[str, Any] = {"applicable": False, "ok": True, "issues": []}
     edits: list[dict[str, Any]] = []
     if MODE == "template":
         pptx, adaptation, plan = adapt_deck(start, template, out, cons, warnings, units)
@@ -1518,15 +2236,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         if args.plan:
             plan, plan_review = load_plan(Path(args.plan), units, cons["slide_count"])
         else:
-            plan = make_plan(units, cons["slide_count"], title, title_source, assets, cons["duration_minutes"])
+            plan = make_plan(units, cons["slide_count"], title, title_source, assets, cons["duration_minutes"],
+                             cons.get("language", "zh"))
             plan_review = {"status": "heuristic_unreviewed", "reviewed_by": None}
-        save_plan(out, plan, plan_review, units)
+        if isinstance(cons.get("duration_minutes"), (int, float)):
+            share = round(float(cons["duration_minutes"]) / max(1, len(plan)), 3)
+            for slide in plan:
+                if slide.get("time_allocation_minutes") is None:
+                    slide["time_allocation_minutes"] = share
+                    assumptions.append(f"Slide {slide.get('slide')} had no time_allocation_minutes; equal share {share:g} min applied.")
+        narrative = narrative_checks(plan, units, cons, cons.get("language", "zh"))
+        save_plan(out, plan, plan_review, units, narrative)
         pptx, template_audit = generate_deck(template, out, work, plan, units, assets, cons, warnings)
         changes = {"changes": [{"action": "reviewed deck generation" if plan_review.get("status") == "passed" else "unreviewed heuristic draft generation",
                                 "slides": len(plan), "template": str(template) if template else None}]}
     if not edit_report and not adaptation:
         version_file(out, pptx, "v001_delivery", None, changes.get("changes", []))
-    save_plan(out, plan, plan_review, units)
+    save_plan(out, plan, plan_review, units, narrative)
+    dump(out / "evidence/narrative_checks.json", narrative)
     dump(out / "evidence/change_record.json", {**changes, "run_id": run_id, "updated_at": now(), "delivery_sha256": sha256(pptx)})
     mapping = evidence_mapping(out, plan, units, MODE, adaptation, edit_report)
     notes = save_notes(out, pptx)
@@ -1542,6 +2269,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     reopened = presentation_audit(pptx)
     with zipfile.ZipFile(pptx) as zf:
         bad_member = zf.testzip()
+    narrative_applicable = bool(narrative.get("applicable"))
+    ghost = narrative.get("ghost_deck") or {}
+    limitations_cov = narrative.get("limitations_coverage") or {}
+    timing_info = narrative.get("timing") or {}
+    focus_info = narrative.get("result_focus") or {}
+    notes_info = narrative.get("notes_quality") or {}
+    native = native_objects_summary(pptx)
+    narrative_ok = (not narrative_applicable) or bool(narrative.get("ok"))
+    native_ok = (not narrative_applicable) or (not native["slides_without_text"] and not native["flat_image_slides"])
     validation = {"run_id": run_id, "pptx_reopened": True, "zip_crc_error": bad_member,
                   "slide_count": len(reopened["slides"]), "expected_slide_count": cons["slide_count"],
                   "slide_count_constraint_ok": ((cons["min_slides"] or 1) <= len(reopened["slides"]) and
@@ -1549,8 +2285,24 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                                                  (cons["exact_slide_count"] is None or len(reopened["slides"]) == cons["exact_slide_count"])),
                   "notes_present": all(n["present"] for n in notes), "evidence_rows": len(mapping),
                   "out_of_bounds_slide_count": sum(bool(x["out_of_bounds_shapes"]) for x in bounds),
-                  "pdf_rendered": render_report.get("status") == "rendered"}
+                  "pdf_rendered": render_report.get("status") == "rendered",
+                  "evidence_coverage_ratio": round(sum(1 for row in mapping if row.get("source_coverage")) / max(1, len(mapping)), 4),
+                  "template_used": bool(template), "language": cons.get("language", "zh"),
+                  "narrative_applicable": narrative_applicable,
+                  "action_titles_ok": (not narrative_applicable) or bool(ghost.get("all_action_titles")),
+                  "ghost_deck_coherent": (not narrative_applicable) or bool(ghost.get("coherent")),
+                  "limitations_covered": limitations_cov.get("covered") if narrative_applicable else None,
+                  "limitations_coverage_ok": (not narrative_applicable) or (limitations_cov.get("covered") is not False),
+                  "timing_ok": (not narrative_applicable) or bool(timing_info.get("ok")),
+                  "result_focus_ok": (not narrative_applicable) or bool(focus_info.get("ok")),
+                  "notes_quality_ok": (not narrative_applicable) or bool(notes_info.get("ok")),
+                  "narrative_ok": narrative_ok,
+                  "native_objects_ok": native_ok, "native_objects": native,
+                  "narrative_issues": narrative.get("issues", [])}
     dump(out / "evidence/validation.json", validation)
+    if narrative_applicable and narrative.get("issues"):
+        for issue in narrative["issues"]:
+            warnings.append("Narrative check: " + issue)
     if not validation["slide_count_constraint_ok"]:
         warnings.append("Delivered slide count violates an exact/min/max constraint; no source slide was silently removed.")
     if render_report.get("pdf_page_count") not in (None, validation["slide_count"]):
@@ -1563,7 +2315,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                  "notes": str(out / "notes/speaker_notes.md"), "render": str(out / "evidence/render_report.json"),
                  "versions": str(out / "versions/manifest.json"), "changes": str(out / "evidence/change_record.json"),
                  "template_audit": str(out / "evidence/template_audit.json"), "sources": str(out / "evidence/sources.json"),
-                 "validation": str(out / "evidence/validation.json"), "boundary_checks": str(out / "evidence/boundary_checks.json")}
+                 "validation": str(out / "evidence/validation.json"), "boundary_checks": str(out / "evidence/boundary_checks.json"),
+                 "environment": str(out / "evidence/environment.json"), "constraints": str(out / "evidence/constraints.json"),
+                 "narrative_checks": str(out / "evidence/narrative_checks.json")}
     if edit_report:
         artifacts["slide_diff"] = str(out / "evidence/slide_diff.json")
     if adaptation:
@@ -1578,6 +2332,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             for row in adaptation.get("slides", [])))
     scientific_ok = all(row["source_coverage"] and not row.get("claim_check", {}).get("review_required") and
                         not row.get("title_check", {}).get("review_required") and
+                        not row.get("evidence_binding_issue") and
                         not any(check.get("review_required") for check in row.get("bullet_checks", [])) for row in mapping)
     asset_records = template_audit.get("source_assets", []) if isinstance(template_audit, dict) else []
     assets_ok = all(record.get("status") == "inserted" and record.get("asset_review_passed") for record in asset_records)
@@ -1588,14 +2343,13 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                    not any(x["out_of_bounds_shapes"] for x in bounds) and
                    not any(page.get("out_of_page_text_blocks") for page in render_report.get("rendered_pages", [])) and
                    scientific_ok and plan_ok and assets_ok and adaptation_content_complete and
+                   narrative_ok and native_ok and
                    (not template or (template_audit.get("theme_preserved") and template_audit.get("master_layout_counts_preserved"))) and
                    (not adaptation or (adaptation.get("slide_size_preserved") and
                                        adaptation["batch_consistency"]["content_title_position_consistent"] and
                                        adaptation["batch_consistency"]["all_migrated_picture_aspects_preserved"])))
     status = "completed" if critical_ok else "partial"
     if MODE == "generation" and start and not edits:
-        status = "partial"
-    if not template and not (MODE == "generation" and start):
         status = "partial"
     if edit_report and not (edit_report["all_untargeted_slides_unchanged"] and edit_report["all_requested_edits_applied"] and
                             edit_report["all_source_supported_edits"]):
@@ -1607,10 +2361,41 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     dump(out / "evidence/validation.json", validation)
     if technical_completion_ready:
         warnings.append("Final scientific/visual review is not confirmed; inspect every final PNG and source mapping, then confirm this exact PPTX.")
+    slides_inline = [{
+        "slide": row["slide"], "title": row["title"], "claim": row.get("claim", ""),
+        "role": next((p.get("role") for p in plan if p.get("slide") == row["slide"]), None),
+        "evidence": [{"evidence_id": src.get("evidence_id"),
+                      "source": Path(str(src.get("source"))).name if src.get("source") else None,
+                      "locator": src.get("locator"),
+                      "quote": excerpt(str(src.get("verbatim_evidence", "")), 240)}
+                     for src in row.get("sources", [])[:6]],
+        "source_coverage": row.get("source_coverage"), "preview": row.get("preview"),
+    } for row in mapping]
+    mode_label = "targeted_edit" if edit_report else ("template_adaptation" if adaptation else "generation")
+    inserted_assets = sum(1 for record in asset_records if record.get("status") == "inserted")
+    unresolved_assets = sum(1 for record in asset_records if record.get("status") != "inserted")
+    delivery_summary = {
+        "mode": mode_label,
+        "status": status,
+        "slide_count": validation["slide_count"],
+        "language": cons.get("language", "zh"),
+        "audience": cons.get("audience"),
+        "duration_minutes": cons.get("duration_minutes"),
+        "key_decisions": [
+            f"Evidence units: {len(units)}; slides: {len(plan)}; reviewed plan: {plan_review.get('status') == 'passed'}",
+            f"Template: {'preserved ' + Path(template).name if template else 'default master (no template supplied)'}",
+            f"Source assets bound: {inserted_assets}; unresolved/failed asset bindings: {unresolved_assets}",
+        ],
+        "unresolved": list(warnings),
+        "artifact_paths": artifacts,
+        "assumptions": assumptions,
+    }
     return make_result(case, out, "partial", warnings, artifacts,
                        {"run_id": run_id, "run_state": "awaiting_scientific_visual_review" if technical_completion_ready else "partial_gates_open",
                         "validation": validation, "constraints": cons, "template": str(template) if template else None,
-                        "starting_deck": str(start) if start else None, "visual_inspection": {"status": "not_confirmed"}})
+                        "starting_deck": str(start) if start else None, "visual_inspection": {"status": "not_confirmed"},
+                        "slides": slides_inline, "language": cons.get("language", "zh"),
+                        "assumptions": assumptions, "delivery_summary": delivery_summary})
 
 
 def main() -> int:

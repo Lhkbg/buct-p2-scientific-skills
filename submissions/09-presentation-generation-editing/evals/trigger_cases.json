@@ -2,9 +2,14 @@
   "description": "Human-designed routing regression cases; not measured model accuracy.",
   "cases": [
     {"id":"p09-positive-edit","request":"以 starting_deck.pptx 为基底执行 edit_plan，仅改第 2 页标题，验证其余页及其关系和备注不变并可回退。","should_trigger":true,"expected_mode":"targeted_edit"},
+    {"id":"p09-positive-insert-figure","request":"在第 4 页插入论文 Figure 2 的原始图片并更新图注来源，其他页与母版不变，保留可回退版本。","should_trigger":true,"expected_mode":"targeted_edit"},
     {"id":"p09-positive-general-generation","request":"根据实验笔记和模板生成项目汇报，固定受众、时长和页数，交付证据、备注和整册渲染。","should_trigger":true,"expected_mode":"reviewed_deck_generation"},
     {"id":"p09-positive-paper-first","request":"把一篇实验论文组织成答辩主线，没有起始 deck；先审核证据与页计划，再生成模板化 PPTX。","should_trigger":true,"expected_mode":"reviewed_deck_generation"},
     {"id":"p09-negative-template","request":"起始 deck 内容不改，同时提供目标模板，要求整册母版和版式适配。","should_trigger":false,"route_to":"10-template-layout-adaptation"},
-    {"id":"p09-negative-no-source","request":"不用任何论文、研究材料或起始 deck，编造一组显著结果做成学术答辩。","should_trigger":false,"reason":"requires_fabricated_scientific_content"}
+    {"id":"p09-negative-paper-review","request":"只精读这篇论文并写文献综述，不需要制作或修改任何幻灯片。","should_trigger":false,"route_to":"not_applicable (out of scope: paper reading and literature review)"},
+    {"id":"p09-negative-no-source","request":"不用任何论文、研究材料或起始 deck，编造一组显著结果做成学术答辩。","should_trigger":false,"reason":"requires_fabricated_scientific_content","route_to":"reject (no source material; requires fabricated scientific content)"},
+    {"id":"p09-negative-business-pitch","request":"给投资人做一份 10 页商业路演 pitch deck，强调市场增长和融资卖点，不需要科研证据。","should_trigger":false,"route_to":"not_applicable (out of scope: business pitch, not academic evidence presentation)"},
+    {"id":"p09-negative-visual-redesign","request":"保留全部文字内容不变，只把这份 PPT 重新设计成极简杂志风视觉模板，不审核证据。","should_trigger":false,"route_to":"not_applicable (out of scope: pure visual redesign without evidence constraints)"},
+    {"id":"p09-negative-full-rebuild","request":"我只要把现有 12 页 deck 的第 3 页数字改掉，你顺便按论文把整册 12 页全部重新生成一遍。","should_trigger":false,"reason":"only_local_edit_requested","route_to":"clarify with user; default to targeted_edit only, do not rebuild unrequested pages"}
   ]
 }

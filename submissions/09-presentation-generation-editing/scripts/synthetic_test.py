@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "scripts/run.py"
 ROLLBACK = ROOT / "scripts/rollback.py"
 CONFIRM = ROOT / "scripts/confirm_visual.py"
+PREPARE = ROOT / "scripts/prepare_review.py"
 
 
 def sha256(path):
@@ -126,31 +127,66 @@ def generation_test(root):
     output, _ = invoke(directory)
     first = json.loads((output / "evidence/validation.json").read_text(encoding="utf-8"))
     assert first["reviewed_plan_ready"] is False, "heuristic plan must remain unreviewed"
+    assert first["language"] == "en" and first["evidence_coverage_ratio"] == 1.0, first
     plan_path = output / "evidence/page_plan.json"
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    assert plan["scientific_review"]["status"] == "heuristic_unreviewed"
     source_assets = json.loads((output / "evidence/sources.json").read_text(encoding="utf-8"))["assets"]
     result_slide = next(slide for slide in plan["slides"] if slide["role"] == "result")
+    assert result_slide["title"].startswith("Results show 12.5 %"), result_slide["title"]
     result_slide["asset_id"] = source_assets[0]["asset_id"]
     result_slide["figure_required"] = True
-    plan["scientific_review"] = {"status": "passed", "reviewed_by": "synthetic regression assertion",
-                                 "scope": "Every synthetic claim and bullet was checked against research.txt",
-                                 "slides_sha256": plan["review_context"]["slides_sha256"],
-                                 "evidence_sha256": plan["review_context"]["evidence_sha256"]}
-    result_slide["asset_review"] = {"status": "passed", "reviewed_by": "synthetic figure/caption assertion",
-                                    "asset_id": source_assets[0]["asset_id"],
-                                    "caption_context_sha256": value_sha256(source_assets[0].get("caption_context", ""))}
-    plan["scientific_review"]["slides_sha256"] = value_sha256(plan["slides"])
+    modified_path = directory / "work/edited_plan.json"
+    modified_path.parent.mkdir(parents=True, exist_ok=True)
+    modified_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
     reviewed_path = directory / "work/page_plan.json"
-    reviewed_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    prepared = subprocess.run([sys.executable, str(PREPARE), "plan", "--output", str(output),
+                               "--draft", str(modified_path), "--out", str(reviewed_path),
+                               "--reviewed-by", "synthetic regression assertion",
+                               "--scope", "Every synthetic claim and bullet was checked against research.txt"],
+                              capture_output=True, text=True, timeout=60)
+    assert prepared.returncode == 0, prepared.stderr + prepared.stdout
     output, result = invoke(directory, ["--plan", str(reviewed_path)])
     validation = contract_checks(output, result)
+    reviewed = json.loads(reviewed_path.read_text(encoding="utf-8"))
+    bound = next(slide for slide in reviewed["slides"] if slide["role"] == "result")
+    assert bound["asset_review"]["asset_id"] == source_assets[0]["asset_id"]
+    assert len(result.get("slides", [])) == 5 and result.get("language") == "en"
     assert validation["reviewed_plan_ready"] is True
     assert validation["asset_binding_ready"] is True
+    plan_doc = json.loads((output / "evidence/page_plan.json").read_text(encoding="utf-8"))
+    assert plan_doc["ghost_deck"]["coherent"] is True, plan_doc["ghost_deck"]["issues"]
+    assert plan_doc["limitations_coverage"]["covered"] is True
+    for flag in ("action_titles_ok", "ghost_deck_coherent", "limitations_coverage_ok", "timing_ok",
+                 "result_focus_ok", "notes_quality_ok", "native_objects_ok"):
+        assert validation[flag] is True, (flag, result.get("uncertainties"))
+    assert result["delivery_summary"]["mode"] == "generation" and result["assumptions"]
+    assert "Likely question" in (output / "notes/speaker_notes.md").read_text(encoding="utf-8")
+    # A topic-label title is rejected by the review helper instead of silently passing.
+    bad_plan = json.loads(modified_path.read_text(encoding="utf-8"))
+    bad_plan["slides"][2]["title"] = "Methods"
+    bad_path = directory / "work/bad_title_plan.json"
+    bad_path.write_text(json.dumps(bad_plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    rejected = subprocess.run([sys.executable, str(PREPARE), "plan", "--output", str(output),
+                               "--draft", str(bad_path), "--out", str(directory / "work/bad_page_plan.json"),
+                               "--reviewed-by", "synthetic regression assertion"],
+                              capture_output=True, text=True, timeout=60)
+    assert rejected.returncode == 1 and "title_issues" in rejected.stdout, rejected.stdout + rejected.stderr
+    report = json.loads(rejected.stdout[rejected.stdout.index("{"):])
+    assert report["title_issues"] and report["title_issues"][0]["slide"] == 3
     assert len(Presentation(str(output / "presentation.pptx")).slides) == 5
     audit = json.loads((output / "evidence/template_audit.json").read_text(encoding="utf-8"))
     assert audit["theme_preserved"] and audit["master_layout_counts_preserved"]
     assert all(row["status"] == "inserted" for row in audit["source_assets"] if row["slide"] == result_slide["slide"])
+    final_path = directory / "work/final_review.json"
+    made_final = subprocess.run([sys.executable, str(PREPARE), "final", "--output", str(output),
+                                 "--out", str(final_path), "--reviewed-by", "synthetic regression assertion"],
+                                capture_output=True, text=True, timeout=60)
+    assert made_final.returncode == 0, made_final.stderr + made_final.stdout
+    final_review = json.loads(final_path.read_text(encoding="utf-8"))
+    assert final_review["pptx_sha256"] == sha256(output / "presentation.pptx") and len(final_review["slides"]) == 5
     return {"slides": 5, "review_gate": True, "explicit_asset_binding": True,
+            "language": "en", "inline_slides": True, "review_helper": True,
             "rendered": validation["pdf_rendered"]}
 
 

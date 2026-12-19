@@ -118,6 +118,9 @@ def main() -> int:
             result["visual_inspection"] = {"status": "stale_or_failed", "errors": substantive}
             result["uncertainties"] = list(result.get("uncertainties", [])) + [
                 "Prior visual confirmation is stale or failed current integrity checks; review and confirmation are required again."]
+            if isinstance(result.get("delivery_summary"), dict):
+                result["delivery_summary"]["status"] = "partial"
+                result["delivery_summary"]["unresolved"] = list(result["uncertainties"])
             validation["visual_confirmation"] = "stale_or_failed"
             dump(out / "evidence/validation.json", validation)
             dump(out / "result.json", result)
@@ -139,6 +142,9 @@ def main() -> int:
     result["visual_inspection"] = {"status": "reviewed_by_agent", "record": "evidence/visual_confirmation.json"}
     result["uncertainties"] = [item for item in result.get("uncertainties", [])
                                if "Final scientific/visual review is not confirmed" not in str(item)]
+    if isinstance(result.get("delivery_summary"), dict):
+        result["delivery_summary"]["status"] = "completed"
+        result["delivery_summary"]["unresolved"] = list(result["uncertainties"])
     dump(out / "result.json", result)
     print(json.dumps({"status": "completed", "pptx_sha256": current_hash,
                       "slides": len(pngs), "confirmation": "evidence/visual_confirmation.json"}, ensure_ascii=False))
